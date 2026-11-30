@@ -463,6 +463,22 @@
             text-underline-offset: 4px;
         }
 
+        .sw-section-dark .sw-table {
+            border-top-color: var(--sw-line-dark);
+        }
+
+        .sw-section-dark .sw-table tr {
+            border-bottom-color: var(--sw-line-dark);
+        }
+
+        .sw-section-dark .sw-table th {
+            color: var(--sw-muted-dark);
+        }
+
+        .sw-section-dark .sw-table td {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
         /* Services Grid */
         .sw-services-grid {
             display: grid;
@@ -542,13 +558,13 @@
             line-height: 1.6;
             letter-spacing: 0.05em;
             margin: 0 0 28px;
-            color: var(--sw-white);
+            color: var(--sw-ink);
         }
 
         .sw-founder-sign {
             margin-top: 36px;
             padding-top: 24px;
-            border-top: 1px solid var(--sw-line-dark);
+            border-top: 1px solid var(--sw-line-light);
             display: flex;
             align-items: baseline;
             justify-content: space-between;
@@ -561,13 +577,14 @@
             font-size: 26px;
             font-weight: 400;
             letter-spacing: 0.04em;
+            color: var(--sw-ink);
         }
 
         .sw-founder-sign span {
             font-size: 11px;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            color: var(--sw-muted-dark);
+            color: var(--sw-muted-light);
         }
 
         /* Access Map (Compact 2-Column Swiss Grid) */
@@ -828,10 +845,8 @@
             </a>
             <nav class="sw-nav" aria-label="コーポレートナビゲーション">
                 <a href="/">Top</a>
-                <a href="#philosophy">Philosophy</a>
-                <a href="#services">Services</a>
-                <a href="#company">Overview</a>
                 <a href="#founder">Founder</a>
+                <a href="#company">Overview</a>
                 <a href="#access">Access</a>
                 <a href="#contact">Contact</a>
             </nav>
@@ -846,12 +861,10 @@
     <div class="sw-mobile-drawer" id="mobile-drawer" aria-hidden="true">
         <nav class="sw-mobile-links" aria-label="モバイルナビゲーション">
             <a href="/" onclick="closeMenu()">Top <span>HOME</span></a>
-            <a href="#philosophy" onclick="closeMenu()">Philosophy <span>01</span></a>
-            <a href="#services" onclick="closeMenu()">Services <span>02</span></a>
-            <a href="#company" onclick="closeMenu()">Overview <span>03</span></a>
-            <a href="#founder" onclick="closeMenu()">Founder <span>04</span></a>
-            <a href="#access" onclick="closeMenu()">Access <span>05</span></a>
-            <a href="#contact" onclick="closeMenu()">Contact <span>06</span></a>
+            <a href="#founder" onclick="closeMenu()">Founder <span>01</span></a>
+            <a href="#company" onclick="closeMenu()">Overview <span>02</span></a>
+            <a href="#access" onclick="closeMenu()">Access <span>03</span></a>
+            <a href="#contact" onclick="closeMenu()">Contact <span>04</span></a>
         </nav>
     </div>
 
@@ -869,82 +882,43 @@
             </div>
             <div class="corp-hero-meta" style="border-bottom: none; border-top: 1px solid var(--sw-line-dark); padding-top: 18px; padding-bottom: 0;">
                 <span>EXTERNAL BUSINESS PARTNER</span>
-                <span>PHILOSOPHY / SERVICES / OVERVIEW / FOUNDER</span>
+                <span>FOUNDER / OVERVIEW / ACCESS / CONTACT</span>
             </div>
         </div>
     </section>
 
     <main>
-        <!-- 01. Philosophy -->
-        <section id="philosophy" class="sw-section-light">
+        <!-- 01. Founder's Backbone -->
+        <section id="founder" class="sw-section-light">
             <div class="sw-container">
                 <div class="sw-index-row">
-                    <span>01 / PHILOSOPHY</span>
-                    <span>企業理念</span>
+                    <span>01 / FOUNDER'S BACKBONE</span>
+                    <span>代表の歩みと原点</span>
                 </div>
                 <div class="sw-two-col">
-                    <div>
-                        <span class="sw-heading-en">Turning Vision into Reality.</span>
-                        <h2 class="sw-heading-jp">理想を現実に。</h2>
+                    <div class="sw-founder-top-head">
+                        <span class="sw-heading-en">Founder</span>
+                        <h2 class="sw-heading-jp">Keigo Suzuki</h2>
                     </div>
                     <div class="sw-body-text">
-                        <p>経営に、万能の正解はありません。他社の成功事例が、そのまま自社に当てはまることもほとんどありません。</p>
-                        <p>だからSGO Partnersは、目の前の事業の現実から考えます。資金、人員、時間、市場。限られた条件の中で、何をやるか。そして、何をやらないか。</p>
-                        <p>私たちは経営者の外部事業推進パートナーとして、一緒に考え、調べ、整理し、決めたことを必要に応じて実行まで支えます。</p>
+                        <h3 class="sw-founder-quote">成功の再現性など、容易に語らない。</h3>
+                        <p>建設・設備会社の経営から、音楽・イベント事業のプロデュースまで。25年間、異なる分野で事業の立ち上げと運営を担ってきました。健康上の理由による会社解散も、自ら経験しています。</p>
+                        <p>創業、経営、撤退、再起。すべてを通過して見えたのは、机上の経営論と現場の現実との決定的な差でした。再起のなかで多くの経営者や起業家から相談を受けるようになり、現在は「自らの事業を追う側」ではなく、「意思決定者の隣で事業を動かすパートナー」として向き合っています。</p>
+                        <p>資金、組織、市場環境、そしてリーダーが背負う重圧。現場の肌感覚と冷静な視座で、経営の次の一手を、確かな前進へとつなげます。</p>
+                        <div class="sw-founder-sign">
+                            <strong>Keigo Suzuki</strong>
+                            <span>Founder &amp; Strategic Partner</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 02. Services -->
-        <section id="services" class="sw-section-dark">
+        <!-- 02. Company Overview -->
+        <section id="company" class="sw-section-dark">
             <div class="sw-container">
                 <div class="sw-index-row">
-                    <span>02 / SERVICES</span>
-                    <span>事業内容</span>
-                </div>
-                <div class="sw-services-grid">
-                    <article class="sw-service-card">
-                        <div class="sw-service-media">
-                            <img src="/assets/arch-launch.jpg" alt="Business Launch" loading="lazy">
-                        </div>
-                        <span class="sw-service-num">01</span>
-                        <h3 class="sw-service-en">Business Launch</h3>
-                        <p class="sw-service-jp">事業立ち上げ支援</p>
-                        <p class="sw-service-desc">アイデアを、実行可能な事業へ。起業・新規事業・店舗開業の構想段階から、市場・顧客・競合・収益性を整理し、事業として成立させるまで伴走します。</p>
-                    </article>
-
-                    <article class="sw-service-card">
-                        <div class="sw-service-media">
-                            <img src="/assets/arch-advisory.jpg" alt="Executive Advisory" loading="lazy">
-                        </div>
-                        <span class="sw-service-num">02</span>
-                        <h3 class="sw-service-en">Executive Advisory</h3>
-                        <p class="sw-service-jp">経営伴走・顧問</p>
-                        <p class="sw-service-desc">経営者が一人で抱え込まないための外部パートナー。経営課題の整理、意思決定の壁打ち、売上改善まで、第三者の視点で継続的に支援します。</p>
-                    </article>
-
-                    <article class="sw-service-card">
-                        <div class="sw-service-media">
-                            <img src="/assets/arch-execution.jpg" alt="Hands-on & Improvement" loading="lazy">
-                        </div>
-                        <span class="sw-service-num">03</span>
-                        <h3 class="sw-service-en">Hands-on &amp; Improvement</h3>
-                        <p class="sw-service-jp">実行支援・業務改善</p>
-                        <p class="sw-service-desc">考えて終わらせず、実行まで。調査・資料作成・企画・業務改善・生成AI活用など、社内だけでは進めにくい実務に入り込みます。</p>
-                    </article>
-                </div>
-                <p class="sw-services-note">
-                    ※ ブランディングやメンタリングは独立したサービスではなく、上記の支援の中で必要に応じて対応します。
-                </p>
-            </div>
-        </section>
-
-        <!-- 03. Company Overview -->
-        <section id="company" class="sw-section-light">
-            <div class="sw-container">
-                <div class="sw-index-row">
-                    <span>03 / COMPANY OVERVIEW</span>
+                    <span>02 / COMPANY OVERVIEW</span>
                     <span>会社概要</span>
                 </div>
                 <div class="sw-two-col">
@@ -984,37 +958,11 @@
             </div>
         </section>
 
-        <!-- 04. Founder's Backbone -->
-        <section id="founder" class="sw-section-dark">
-            <div class="sw-container">
-                <div class="sw-index-row">
-                    <span>04 / FOUNDER'S BACKBONE</span>
-                    <span>代表の歩みと原点</span>
-                </div>
-                <div class="sw-two-col">
-                    <div class="sw-founder-top-head">
-                        <span class="sw-heading-en">Founder</span>
-                        <h2 class="sw-heading-jp">Keigo Suzuki</h2>
-                    </div>
-                    <div class="sw-body-text">
-                        <h3 class="sw-founder-quote">成功の再現性など、容易に語らない。</h3>
-                        <p>建設・設備会社の経営から、音楽・イベント事業のプロデュースまで。25年間、異なる分野で事業の立ち上げと運営を担ってきました。健康上の理由による会社解散も、自ら経験しています。</p>
-                        <p>創業、経営、撤退、再起。すべてを通過して見えたのは、机上の経営論と現場の現実との決定的な差でした。再起のなかで多くの経営者や起業家から相談を受けるようになり、現在は「自らの事業を追う側」ではなく、「意思決定者の隣で事業を動かすパートナー」として向き合っています。</p>
-                        <p>資金、組織、市場環境、そしてリーダーが背負う重圧。現場の肌感覚と冷静な視座で、経営の次の一手を、確かな前進へとつなげます。</p>
-                        <div class="sw-founder-sign">
-                            <strong>Keigo Suzuki</strong>
-                            <span>Founder &amp; Strategic Partner</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 05. Access (Compact) -->
+        <!-- 03. Access (Compact) -->
         <section id="access" class="sw-section-light sw-access-section">
             <div class="sw-container">
                 <div class="sw-index-row">
-                    <span>05 / ACCESS</span>
+                    <span>03 / ACCESS</span>
                     <span>アクセス</span>
                 </div>
                 <div class="sw-access-grid">
@@ -1037,11 +985,11 @@
             </div>
         </section>
 
-        <!-- 06. Contact -->
+        <!-- 04. Contact -->
         <section id="contact" class="sw-section-dark">
             <div class="sw-container">
                 <div class="sw-index-row">
-                    <span>06 / CONTACT</span>
+                    <span>04 / CONTACT</span>
                     <span>お問い合わせ</span>
                 </div>
                 <div class="sw-two-col">
