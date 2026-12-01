@@ -124,8 +124,8 @@
 
         body {
             margin: 0;
-            background: var(--sw-black);
-            color: var(--sw-white);
+            background: var(--sw-paper);
+            color: var(--sw-ink);
             font-family: var(--sw-font-sans);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -139,7 +139,7 @@
             padding: 0 48px;
         }
 
-        /* Header */
+        /* Header (Light Architectural Glass) */
         .sw-header {
             position: fixed;
             top: 0;
@@ -152,11 +152,11 @@
         }
 
         .sw-header.is-scrolled {
-            background: rgba(9, 9, 11, 0.88);
+            background: rgba(245, 245, 242, 0.90);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             padding: 16px 0;
-            border-bottom-color: var(--sw-line-dark);
+            border-bottom-color: var(--sw-line-light);
         }
 
         .sw-header-inner {
@@ -186,7 +186,7 @@
         }
 
         .sw-nav a {
-            color: rgba(255, 255, 255, 0.72);
+            color: rgba(14, 14, 16, 0.68);
             text-decoration: none;
             font-size: 11px;
             font-weight: 500;
@@ -204,12 +204,12 @@
             bottom: 0;
             width: 0;
             height: 1px;
-            background: var(--sw-white);
+            background: var(--sw-ink);
             transition: width 0.35s var(--sw-ease);
         }
 
         .sw-nav a:hover {
-            color: var(--sw-white);
+            color: var(--sw-ink);
         }
 
         .sw-nav a:hover::after {
@@ -221,8 +221,8 @@
             width: 40px;
             height: 40px;
             background: none;
-            border: 1px solid var(--sw-line-dark-strong);
-            color: var(--sw-white);
+            border: 1px solid rgba(14, 14, 16, 0.28);
+            color: var(--sw-ink);
             cursor: pointer;
             align-items: center;
             justify-content: center;
@@ -235,7 +235,7 @@
             display: block;
             width: 16px;
             height: 1px;
-            background: var(--sw-white);
+            background: var(--sw-ink);
             transition: transform 0.3s ease, opacity 0.3s ease;
         }
 
@@ -251,7 +251,7 @@
             position: fixed;
             inset: 0;
             z-index: 95;
-            background: var(--sw-black);
+            background: var(--sw-paper);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -269,7 +269,7 @@
         .sw-mobile-links {
             display: flex;
             flex-direction: column;
-            border-top: 1px solid var(--sw-line-dark);
+            border-top: 1px solid var(--sw-line-light);
         }
 
         .sw-mobile-links a {
@@ -277,8 +277,8 @@
             align-items: baseline;
             justify-content: space-between;
             padding: 20px 0;
-            border-bottom: 1px solid var(--sw-line-dark);
-            color: var(--sw-white);
+            border-bottom: 1px solid var(--sw-line-light);
+            color: var(--sw-ink);
             text-decoration: none;
             font-family: var(--sw-font-display);
             font-size: 26px;
@@ -289,10 +289,10 @@
             font-family: var(--sw-font-sans);
             font-size: 11px;
             letter-spacing: 0.14em;
-            color: var(--sw-muted-dark);
+            color: var(--sw-muted-light);
         }
 
-        /* Hero */
+        /* Hero (Off-White Architectural Gallery) */
         .corp-hero {
             position: relative;
             min-height: 68svh;
@@ -300,7 +300,8 @@
             flex-direction: column;
             justify-content: space-between;
             padding: 128px 0 48px;
-            background: var(--sw-black);
+            background: var(--sw-paper);
+            color: var(--sw-ink);
             overflow: hidden;
         }
 
@@ -325,11 +326,11 @@
             align-items: center;
             justify-content: space-between;
             padding-bottom: 18px;
-            border-bottom: 1px solid var(--sw-line-dark);
+            border-bottom: 1px solid var(--sw-line-light);
             font-size: 11px;
             letter-spacing: 0.18em;
             text-transform: uppercase;
-            color: var(--sw-muted-dark);
+            color: var(--sw-muted-light);
         }
 
         .corp-hero-main {
@@ -343,13 +344,14 @@
             letter-spacing: 0.04em;
             line-height: 1.08;
             margin: 0 0 18px;
+            color: var(--sw-ink);
         }
 
         .corp-hero-jp {
             font-family: var(--sw-font-serif-jp);
             font-size: 16px;
             letter-spacing: 0.16em;
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--sw-muted-light);
             margin: 0;
         }
 
@@ -550,7 +552,7 @@
             color: var(--sw-muted-dark);
         }
 
-        /* Founder Backbone */
+        /* Founder Backbone (on Dark Section) */
         .sw-founder-quote {
             font-family: var(--sw-font-serif-jp);
             font-size: clamp(20px, 2.3vw, 28px);
@@ -558,13 +560,13 @@
             line-height: 1.6;
             letter-spacing: 0.05em;
             margin: 0 0 28px;
-            color: var(--sw-ink);
+            color: var(--sw-white);
         }
 
         .sw-founder-sign {
             margin-top: 36px;
             padding-top: 24px;
-            border-top: 1px solid var(--sw-line-light);
+            border-top: 1px solid var(--sw-line-dark);
             display: flex;
             align-items: baseline;
             justify-content: space-between;
@@ -577,17 +579,17 @@
             font-size: 26px;
             font-weight: 400;
             letter-spacing: 0.04em;
-            color: var(--sw-ink);
+            color: var(--sw-white);
         }
 
         .sw-founder-sign span {
             font-size: 11px;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            color: var(--sw-muted-light);
+            color: var(--sw-muted-dark);
         }
 
-        /* Access Map (Compact 2-Column Swiss Grid) */
+        /* Access Map (Compact 2-Column Swiss Grid on Dark Section) */
         .sw-access-section {
             padding: 72px 0;
         }
@@ -609,12 +611,13 @@
             font-weight: 400;
             letter-spacing: 0.05em;
             margin: 0;
+            color: var(--sw-white);
         }
 
         .sw-map-address {
             font-size: 13.5px;
             line-height: 1.85;
-            color: #3f3f46;
+            color: rgba(255, 255, 255, 0.72);
             margin: 10px 0 20px;
         }
 
@@ -623,8 +626,8 @@
             align-items: center;
             gap: 8px;
             padding: 10px 18px;
-            border: 1px solid var(--sw-ink);
-            color: var(--sw-ink);
+            border: 1px solid var(--sw-white);
+            color: var(--sw-white);
             text-decoration: none;
             font-size: 11px;
             font-weight: 500;
@@ -633,19 +636,19 @@
         }
 
         .sw-map-btn:hover {
-            background: var(--sw-ink);
-            color: var(--sw-white);
+            background: var(--sw-white);
+            color: var(--sw-black);
         }
 
         .sw-map-frame {
             width: 100%;
             height: 220px;
-            border: 1px solid var(--sw-line-light);
-            filter: grayscale(100%) contrast(1.08);
+            border: 1px solid var(--sw-line-dark);
+            filter: grayscale(100%) invert(92%) contrast(1.06);
             display: block;
         }
 
-        /* Contact Form */
+        /* Contact Form (on Light Section) */
         .sw-form {
             display: flex;
             flex-direction: column;
@@ -663,7 +666,7 @@
             font-weight: 500;
             letter-spacing: 0.16em;
             text-transform: uppercase;
-            color: var(--sw-muted-dark);
+            color: var(--sw-muted-light);
         }
 
         .sw-field input,
@@ -671,27 +674,32 @@
             width: 100%;
             background: transparent;
             border: none;
-            border-bottom: 1px solid var(--sw-line-dark-strong);
+            border-bottom: 1px solid rgba(14, 14, 16, 0.28);
             border-radius: 0;
             padding: 12px 0;
-            color: var(--sw-white);
+            color: var(--sw-ink);
             font-family: var(--sw-font-sans);
             font-size: 14px;
             outline: none;
             transition: border-color 0.3s ease;
         }
 
+        .sw-field input::placeholder,
+        .sw-field textarea::placeholder {
+            color: rgba(14, 14, 16, 0.36);
+        }
+
         .sw-field input:focus,
         .sw-field textarea:focus {
-            border-bottom-color: var(--sw-white);
+            border-bottom-color: var(--sw-ink);
         }
 
         .sw-submit {
             align-self: flex-start;
             padding: 15px 36px;
-            background: var(--sw-white);
-            color: var(--sw-black);
-            border: 1px solid var(--sw-white);
+            background: var(--sw-ink);
+            color: var(--sw-white);
+            border: 1px solid var(--sw-ink);
             font-family: var(--sw-font-sans);
             font-size: 11px;
             font-weight: 600;
@@ -703,13 +711,13 @@
 
         .sw-submit:hover:not(:disabled) {
             background: transparent;
-            color: var(--sw-white);
+            color: var(--sw-ink);
         }
 
         .sw-success-box {
             display: none;
             padding: 36px;
-            border: 1px solid var(--sw-line-dark-strong);
+            border: 1px solid rgba(14, 14, 16, 0.28);
         }
 
         .sw-success-box h3 {
@@ -717,12 +725,13 @@
             font-size: 26px;
             font-weight: 400;
             margin: 0 0 12px;
+            color: var(--sw-ink);
         }
 
         .sw-success-box p {
             font-size: 14px;
             line-height: 1.9;
-            color: rgba(255, 255, 255, 0.78);
+            color: #27272a;
             margin: 0 0 24px;
         }
 
@@ -841,7 +850,7 @@
     <header class="sw-header" id="sw-header">
         <div class="sw-container sw-header-inner">
             <a href="/" class="sw-brand" aria-label="SGO Partners トップページへ">
-                <img src="/assets/sgo-logo-horiz-white.png" alt="SGO PARTNERS">
+                <img src="/assets/sgo-logo-horiz-black.png" alt="SGO PARTNERS">
             </a>
             <nav class="sw-nav" aria-label="コーポレートナビゲーション">
                 <a href="/">Top</a>
@@ -880,7 +889,7 @@
                 <h1 class="corp-hero-en">Corporate Profile</h1>
                 <p class="corp-hero-jp">会社情報</p>
             </div>
-            <div class="corp-hero-meta" style="border-bottom: none; border-top: 1px solid var(--sw-line-dark); padding-top: 18px; padding-bottom: 0;">
+            <div class="corp-hero-meta" style="border-bottom: none; border-top: 1px solid var(--sw-line-light); padding-top: 18px; padding-bottom: 0;">
                 <span>EXTERNAL BUSINESS PARTNER</span>
                 <span>FOUNDER / OVERVIEW / ACCESS / CONTACT</span>
             </div>
@@ -888,8 +897,8 @@
     </section>
 
     <main>
-        <!-- 01. Founder's Backbone -->
-        <section id="founder" class="sw-section-light">
+        <!-- 01. Founder's Backbone (Dark) -->
+        <section id="founder" class="sw-section-dark">
             <div class="sw-container">
                 <div class="sw-index-row">
                     <span>01 / FOUNDER'S BACKBONE</span>
@@ -914,8 +923,8 @@
             </div>
         </section>
 
-        <!-- 02. Company Overview -->
-        <section id="company" class="sw-section-dark">
+        <!-- 02. Company Overview (Light) -->
+        <section id="company" class="sw-section-light">
             <div class="sw-container">
                 <div class="sw-index-row">
                     <span>02 / COMPANY OVERVIEW</span>
@@ -958,8 +967,8 @@
             </div>
         </section>
 
-        <!-- 03. Access (Compact) -->
-        <section id="access" class="sw-section-light sw-access-section">
+        <!-- 03. Access (Dark Compact) -->
+        <section id="access" class="sw-section-dark sw-access-section">
             <div class="sw-container">
                 <div class="sw-index-row">
                     <span>03 / ACCESS</span>
@@ -985,8 +994,8 @@
             </div>
         </section>
 
-        <!-- 04. Contact -->
-        <section id="contact" class="sw-section-dark">
+        <!-- 04. Contact (Light) -->
+        <section id="contact" class="sw-section-light">
             <div class="sw-container">
                 <div class="sw-index-row">
                     <span>04 / CONTACT</span>
@@ -995,7 +1004,7 @@
                 <div class="sw-two-col">
                     <div>
                         <h2 class="sw-heading-jp">お問い合わせ</h2>
-                        <p style="font-size: 13.5px; line-height: 2; color: var(--sw-muted-dark); margin: 20px 0 32px;">
+                        <p style="font-size: 13.5px; line-height: 2; color: var(--sw-muted-light); margin: 20px 0 32px;">
                             ご相談やご紹介など、フォームまたはメール（info@sgopartners.jp）よりご連絡ください。
                         </p>
                     </div>
@@ -1167,9 +1176,9 @@
 
                 const bx = pointer.x * 40 + Math.sin(t * 0.6) * 14;
                 const grad = ctx.createLinearGradient(w * 0.2 + bx, 0, w * 0.8 + bx, h);
-                grad.addColorStop(0, 'rgba(255,255,255,0)');
-                grad.addColorStop(0.5, 'rgba(255,255,255,0.055)');
-                grad.addColorStop(1, 'rgba(255,255,255,0)');
+                grad.addColorStop(0, 'rgba(14,14,16,0)');
+                grad.addColorStop(0.5, 'rgba(14,14,16,0.045)');
+                grad.addColorStop(1, 'rgba(14,14,16,0)');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.moveTo(w * 0.4 + bx, 0);
@@ -1179,7 +1188,7 @@
                 ctx.closePath();
                 ctx.fill();
 
-                ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+                ctx.strokeStyle = 'rgba(14,14,16,0.045)';
                 ctx.lineWidth = 1;
                 const cols = w < 768 ? 4 : 6;
                 for (let i = 1; i < cols; i++) {
@@ -1197,7 +1206,7 @@
                     if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
                     if (p.x < -10) p.x = w + 10;
                     if (p.x > w + 10) p.x = -10;
-                    ctx.fillStyle = 'rgba(255,255,255,' + p.a.toFixed(3) + ')';
+                    ctx.fillStyle = 'rgba(14,14,16,' + (p.a * 0.75).toFixed(3) + ')';
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                     ctx.fill();
