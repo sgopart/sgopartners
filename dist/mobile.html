@@ -308,16 +308,6 @@
       document.getElementById("detailsCount").textContent = `${document.getElementById("detailsInput").value.length} 文字`;
     }
 
-    function handleTextChange() {
-      const val = document.getElementById("resultText").value;
-      contentStore[currentTab] = val;
-      if (currentTab === "note") {
-        document.getElementById("noteCharBadge").textContent = val.length;
-      } else if (currentTab === "x") {
-        document.getElementById("xCharBadge").textContent = val.length;
-      }
-    }
-
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -328,7 +318,7 @@
     function showError(msg) {
       const el = document.getElementById("errorCard");
       if (msg) {
-        el.innerHTML = `⚠️ <strong>エラー:</strong> ${msg}`;
+        el.innerHTML = `⚠️ <strong>エラー:</strong> ${escapeHtml(msg)}`;
         el.style.display = "block";
       } else {
         el.style.display = "none";

@@ -70,9 +70,13 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      window.gtag = gtag;
       gtag('js', new Date());
-
-      gtag('config', 'G-XRDY99CY7G');
+      // 管理画面・プライベートスタジオは公開アクセス計測から除外
+      var isPrivateRoute = /^\/(admin|mobile|studio)/i.test(window.location.pathname) || /^#(admin|mobile|studio)/i.test(window.location.hash);
+      if (!isPrivateRoute) {
+        gtag('config', 'G-XRDY99CY7G', { send_page_view: true });
+      }
     </script>
 
     <!-- Schema.org JSON-LD Structured Data: ProfessionalService -->
@@ -193,7 +197,7 @@
       ]
     }
     </script>
-    <script type="module" crossorigin src="/assets/index-BbRLDzDt.js"></script>
+    <script type="module" crossorigin src="/assets/index-B3f49Hwx.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-B9N5D_Tc.css">
   </head>
   <body>

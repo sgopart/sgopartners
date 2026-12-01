@@ -128,13 +128,12 @@ export async function onRequestPost(context) {
   }
 ]`;
 
-    // 5重モデルフォールバック（最新のgemini-3.6-flashおよびgemini-flash-latest最優先）
+    // 高速・安定モデル多重フォールバック（実在する最新のflash系を最優先）
     const candidateModels = [
-      "gemini-3.6-flash",
       "gemini-flash-latest",
-      "gemini-3.8-flash",
+      "gemini-2.5-flash",
       "gemini-flash-lite-latest",
-      "gemini-3.5-flash"
+      "gemini-2.5-flash-lite"
     ];
     let ideas = [];
 
