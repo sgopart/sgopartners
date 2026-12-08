@@ -354,11 +354,17 @@
 
         // Modal Logic
         const modal = document.getElementById('modal');
+        // モーダル説明文を改行のみ許可して安全に描画
         function openModal(title, cat, desc, image) {
             document.getElementById('modal-img').src = image;
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-cat').textContent = cat;
-            document.getElementById('modal-desc').innerHTML = desc;
+            const descEl = document.getElementById('modal-desc');
+            descEl.replaceChildren();
+            String(desc || '').split(/<br\s*\/?>|\n/gi).forEach((part, index) => {
+                if (index > 0) descEl.appendChild(document.createElement('br'));
+                descEl.appendChild(document.createTextNode(part));
+            });
             modal.classList.add('active');
         }
         function closeModal() {

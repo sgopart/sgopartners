@@ -451,17 +451,29 @@
          * ============================================================
          */
         
+        // 改行(\n または <br>)のみを安全に描画するヘルパー関数
+        function setMultilineText(element, rawText) {
+            element.replaceChildren();
+            const parts = String(rawText || '').split(/<br\s*\/?>|\n/gi);
+            parts.forEach((part, index) => {
+                if (index > 0) {
+                    element.appendChild(document.createElement('br'));
+                }
+                element.appendChild(document.createTextNode(part));
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('company-name').innerHTML = config.name;
-            document.getElementById('footer-name').innerHTML = config.name;
-            document.getElementById('profile-name').innerHTML = config.name;
+            document.getElementById('company-name').textContent = config.name;
+            document.getElementById('footer-name').textContent = config.name;
+            document.getElementById('profile-name').textContent = config.name;
             document.getElementById('company-tag').textContent = config.tag;
-            document.getElementById('company-desc').innerHTML = config.description.replace(/\n/g, '<br>');
+            setMultilineText(document.getElementById('company-desc'), config.description);
             document.getElementById('year').textContent = new Date().getFullYear();
 
             if (config.message && config.message.text) {
                 document.getElementById('message-title').textContent = config.message.title;
-                document.getElementById('message-body').innerHTML = config.message.text;
+                setMultilineText(document.getElementById('message-body'), config.message.text);
             } else {
                 document.getElementById('message-area').style.display = 'none';
             }
@@ -501,18 +513,29 @@
                 // アニメーションのズレ演出
                 el.style.transitionDelay = `${(i % 3) * 0.1}s`;
                 
-                el.innerHTML = `
-                    <div class="card-img-wrap">
-                        <img src="${itemData.image}" class="card-img" alt="${itemData.title}">
-                    </div>
-                    <div class="card-body">
-                        <span class="card-cat">${itemData.cat}</span>
-                        <h3 class="card-title">${itemData.title}</h3>
-                        <p class="card-desc">${itemData.desc}</p>
-                    </div>
-                `;
+                // DOM APIで安全にカード要素を構築
+                const imgWrap = document.createElement('div');
+                imgWrap.className = 'card-img-wrap';
+                const imgTag = document.createElement('img');
+                imgTag.src = itemData.image;
+                imgTag.className = 'card-img';
+                imgTag.alt = itemData.title;
+                imgWrap.appendChild(imgTag);
 
-                const imgTag = el.querySelector('img');
+                const cardBody = document.createElement('div');
+                cardBody.className = 'card-body';
+                const catSpan = document.createElement('span');
+                catSpan.className = 'card-cat';
+                catSpan.textContent = itemData.cat;
+                const titleH3 = document.createElement('h3');
+                titleH3.className = 'card-title';
+                titleH3.textContent = itemData.title;
+                const descP = document.createElement('p');
+                descP.className = 'card-desc';
+                descP.textContent = itemData.desc;
+                cardBody.append(catSpan, titleH3, descP);
+
+                el.append(imgWrap, cardBody);
                 // 画像読み込みエラー時は非表示にする処理
                 imgTag.onerror = function() {
                     el.style.display = 'none';
@@ -554,9 +577,9 @@
             document.getElementById('modal-title').textContent = item.title;
             document.getElementById('modal-cat').textContent = item.cat;
             
-            // モーダル用テキストがあればそれを、なければ一覧用テキストを表示
+            // モーダル用テキストがあればそれを、なければ一覧用テキストを安全に描画
             const content = item.modalDesc ? item.modalDesc : item.desc;
-            document.getElementById('modal-desc').innerHTML = content;
+            setMultilineText(document.getElementById('modal-desc'), content);
             
             modal.classList.add('active');
         }
@@ -613,6 +636,5 @@
             });
         }
     </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"edff3d709f6e4536b5cdd493679d29f0","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f6d77533c4df611',t:'MTc3Nzk2MDIxMA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
