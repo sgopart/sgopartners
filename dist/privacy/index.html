@@ -12,7 +12,7 @@
 
     <!-- Search Engine Verification & Canonical -->
     <meta name="google-site-verification" content="u-dGhMf8eaO_QRSLSGIqIjMotpAHqT6uVXpbfUK-xkI">
-    <meta name="author" content="SGO Partners (Keigo Suzuki)">
+    <meta name="author" content="SGO Partners">
     <link rel="canonical" href="https://sgopartners.com/privacy">
 
     <!-- GEO / Local SEO Meta Tags -->
@@ -27,7 +27,9 @@
     <meta property="og:title" content="プライバシーポリシー ＆ サイト利用規約｜SGO Partners">
     <meta property="og:description"
         content="SGO Partnersのプライバシーポリシーおよびサイト利用規約。個人情報保護、機密保持、AIデータの非学習保証、著作権保護方針について明記。">
-    <meta property="og:image" content="https://sgopartners.com/assets/sgo-logo-black.png">
+    <meta property="og:image" content="https://sgopartners.com/assets/ogp-sgo-partners.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="SGO Partners">
     <meta property="og:locale" content="ja_JP">
 
@@ -36,7 +38,7 @@
     <meta name="twitter:title" content="プライバシーポリシー ＆ サイト利用規約｜SGO Partners">
     <meta name="twitter:description"
         content="SGO Partnersのプライバシーポリシーおよびサイト利用規約。個人情報保護、機密保持、AIデータの非学習保証について明記。">
-    <meta name="twitter:image" content="https://sgopartners.com/assets/sgo-logo-black.png">
+    <meta name="twitter:image" content="https://sgopartners.com/assets/ogp-sgo-partners.png">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XRDY99CY7G"></script>
@@ -490,6 +492,133 @@
             color: var(--sw-white);
         }
 
+        /* Google Maps Hover Link & Confirmation Modal */
+        .priv-map-link {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .priv-map-link-text {
+            border-bottom: 1px dashed rgba(14, 14, 16, 0.35);
+            padding-bottom: 1px;
+            transition: border-color 0.25s ease;
+        }
+        .priv-map-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            border: 1px solid rgba(14, 14, 16, 0.24);
+            color: var(--sw-muted-light);
+            background: rgba(14, 14, 16, 0.03);
+            transition: all 0.25s var(--sw-ease);
+            white-space: nowrap;
+        }
+        .priv-map-link:hover .priv-map-link-text {
+            border-bottom-style: solid;
+            border-bottom-color: var(--sw-ink);
+        }
+        .priv-map-link:hover .priv-map-badge {
+            background: var(--sw-ink);
+            border-color: var(--sw-ink);
+            color: var(--sw-white);
+        }
+        .sgo-map-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(9, 9, 11, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .sgo-map-modal-backdrop.is-open {
+            display: flex;
+        }
+        .sgo-map-modal {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: var(--sw-white);
+            color: var(--sw-ink);
+            border: 1px solid var(--sw-line-light-strong);
+            padding: 32px 28px 28px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+        }
+        .sgo-map-modal-kicker {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            color: var(--sw-muted-light);
+            margin-bottom: 10px;
+        }
+        .sgo-map-modal-title {
+            font-family: var(--sw-font-serif-jp);
+            font-size: 21px;
+            font-weight: 500;
+            line-height: 1.4;
+            margin: 0 0 14px;
+            color: var(--sw-ink);
+        }
+        .sgo-map-modal-address {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: #27272a;
+            margin: 0 0 24px;
+            padding: 14px 16px;
+            background: var(--sw-paper);
+            border: 1px solid var(--sw-line-light);
+        }
+        .sgo-map-modal-address span {
+            font-size: 12px;
+            color: var(--sw-muted-light);
+        }
+        .sgo-map-modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .sgo-map-btn-cancel {
+            appearance: none;
+            padding: 12px 18px;
+            background: transparent;
+            border: 1px solid var(--sw-line-light-strong);
+            color: var(--sw-ink);
+            font-family: var(--sw-font-sans);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .sgo-map-btn-open {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 20px;
+            background: var(--sw-ink);
+            border: 1px solid var(--sw-ink);
+            color: var(--sw-white);
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        @media (max-width: 480px) {
+            .sgo-map-modal { padding: 26px 20px 22px; }
+            .sgo-map-modal-actions { flex-direction: column-reverse; }
+            .sgo-map-btn-cancel, .sgo-map-btn-open { width: 100%; text-align: center; }
+        }
+
         @media (max-width: 960px) {
             .sw-container {
                 padding: 0 28px;
@@ -557,6 +686,7 @@
             </a>
             <nav class="sw-nav" aria-label="ナビゲーション">
                 <a href="/">Top</a>
+                <a href="/industry-guide">業種別ガイド</a>
                 <a href="/corporate">Corporate</a>
             </nav>
         </div>
@@ -592,7 +722,7 @@
                     <div class="priv-article-content">
                         <p>当方は、適法かつ公正な手段により、以下の情報を取得いたします。</p>
                         <ul>
-                            <li><strong>利用者から直接ご提供いただく情報：</strong>氏名、会社名・屋号、役職、メールアドレス、電話番号、所在地、お問い合わせ・ご相談フォームの入力内容、オンライン／対面面談でのヒアリング内容、アンケート回答等。</li>
+                            <li><strong>利用者から直接ご提供いただく情報：</strong>氏名（ニックネームを含む）、会社名・屋号、役職、メールアドレス、電話番号、所在地、お問い合わせ・ご相談フォームで入力・選択された業種・お悩み項目・ご希望の連絡方法（テキスト返信／オンライン／電話・対面）、面談でのヒアリング内容、アンケート回答等。</li>
                             <li><strong>技術的・自動的に収集される情報：</strong>接続元IPアドレス、アクセス日時、閲覧ページURL、遷移元URL（Referrer）、ブラウザ種別・バージョン、OS、端末種別、Cookie（クッキー）情報等。</li>
                             <li><strong>セキュリティ監視に伴うログ情報：</strong>不正アクセス防止、サイバー攻撃検知、およびコンテンツ不正コピー抑止に伴い記録される通信属性ログ、タイムスタンプ等。</li>
                         </ul>
@@ -684,9 +814,24 @@
                                         <td>コンテンツの高速配信、DDoS攻撃防御、サイトセキュリティ維持</td>
                                         <td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflareポリシー</a></td>
                                     </tr>
+                                    <tr>
+                                        <td>FormSubmit</td>
+                                        <td>FormSubmit（フォーム送信中継）</td>
+                                        <td>お問い合わせフォームに入力された氏名（ニックネーム）・会社名・メールアドレス・相談内容等</td>
+                                        <td>お問い合わせ内容の受信・メール通知（送信中継処理）</td>
+                                        <td><a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmitポリシー</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Google LLC</td>
+                                        <td>Google Maps / Google Fonts</td>
+                                        <td>接続元IPアドレス、端末・ブラウザ情報、表示リクエスト情報</td>
+                                        <td>オフィス所在地の地図表示およびWebフォントの正常な配信</td>
+                                        <td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Googleポリシー</a></td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <p style="margin-top: 14px; font-size: 13.5px;">※公式LINE窓口（LINEヤフー株式会社提供）を開設・ご利用いただく場合、トーク画面上で送信されたメッセージ・アカウント情報は同社の利用規約・プライバシーポリシーに従って取り扱われ、当方はご相談への回答および連絡対応の目的のみに利用いたします。</p>
                     </div>
                 </article>
 
@@ -727,6 +872,7 @@
                     <div class="priv-article-content">
                         <ul>
                             <li>当サイトに掲載されている情報については正確性・最新性に万全を期しておりますが、その完全性・有用性を保証するものではありません。利用者が当サイトの情報を利用して行う一切の行為・判断について、当方は責任を負いかねます。</li>
+                            <li>当サイトの「業種別・経営課題とAI活用ガイド」等に記載する法令・制度・統計・ガイドラインに関する記述は一般的な実務目安であり、個別の法的判断・税務判断・労務判断・医療判断等を代替するものではありません。個別具体的な判断が必要な場合は、弁護士・税理士・社労士等の専門士業または所管官庁の最新情報をご確認ください。</li>
                             <li>事業支援・経営顧問の性質上、当方が提供する助言・施策・情報は、個別の事業成果や利益を将来にわたり確約・保証するものではございません。</li>
                             <li>当方は、反社会的勢力（暴力団、暴力団員、準構成員、総会屋その他これらに準ずる者）との一切の関係を遮断しており、該当する方からのご相談やご利用はお断りいたします。</li>
                         </ul>
@@ -758,12 +904,17 @@
                                 <td><strong>SGO Partners（エスジーオー・パートナーズ）</strong></td>
                             </tr>
                             <tr>
-                                <th>代表者</th>
-                                <td>Keigo Suzuki</td>
+                                <th>代表</th>
+                                <td>SGO Partners 代表（ご請求に応じて遅滞なく開示いたします）</td>
                             </tr>
                             <tr>
                                 <th>所在地</th>
-                                <td>〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F</td>
+                                <td>
+                                    <a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A1%9C%E6%9C%A8%E7%94%BA1-101-1+%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B2%E3%83%BC%E3%83%88" data-confirm-map="true" class="priv-map-link" title="Google マップで開く">
+                                        <span class="priv-map-link-text">〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F</span>
+                                        <span class="priv-map-badge">Google マップ ↗</span>
+                                    </a>
+                                </td>
                             </tr>
                             <tr>
                                 <th>事業内容</th>
@@ -781,7 +932,7 @@
             <div class="priv-bottom-bar">
                 <div class="priv-dates">
                     <span>制定日：2026年4月28日</span>
-                    <span>最終改定日：2026年9月29日</span>
+                    <span>最終改定日：2026年12月9日</span>
                 </div>
                 <a href="/" class="priv-back-btn">TOPページへ戻る ↗</a>
             </div>
@@ -794,11 +945,28 @@
             <span class="sw-footer-copy">&copy; 2026 SGO PARTNERS. All Rights Reserved.</span>
             <div class="sw-footer-links">
                 <a href="/">Top</a>
+                <a href="/industry-guide">業種別ガイド</a>
                 <a href="/corporate">Corporate</a>
                 <a href="/privacy" class="is-active">Privacy Policy</a>
             </div>
         </div>
     </footer>
+
+    <!-- Google Maps Confirmation Dialog -->
+    <div id="sgo-map-modal" class="sgo-map-modal-backdrop" role="presentation" aria-hidden="true">
+        <div class="sgo-map-modal" role="dialog" aria-modal="true" aria-labelledby="sgo-map-modal-title">
+            <span class="sgo-map-modal-kicker">GOOGLE MAPS / EXTERNAL LINK</span>
+            <h3 id="sgo-map-modal-title" class="sgo-map-modal-title">Google マップで開きますか？</h3>
+            <p class="sgo-map-modal-address">
+                〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F<br>
+                <span>JR桜木町駅 徒歩1分・みなとみらい線 馬車道駅 徒歩3分</span>
+            </p>
+            <div class="sgo-map-modal-actions">
+                <button type="button" id="sgo-map-cancel" class="sgo-map-btn-cancel">キャンセル</button>
+                <a id="sgo-map-open" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A1%9C%E6%9C%A8%E7%94%BA1-101-1+%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B2%E3%83%BC%E3%83%88" target="_blank" rel="noopener noreferrer" class="sgo-map-btn-open">Google マップを開く ↗</a>
+            </div>
+        </div>
+    </div>
 
     <script>
         const headerEl = document.getElementById('sw-header');
@@ -808,6 +976,38 @@
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
+
+        // Google マップ確認モーダル制御
+        (function initMapConfirmModal() {
+            const modalEl = document.getElementById('sgo-map-modal');
+            const cancelBtn = document.getElementById('sgo-map-cancel');
+            const openLink = document.getElementById('sgo-map-open');
+            if (!modalEl) return;
+
+            function closeModal() {
+                modalEl.classList.remove('is-open');
+                modalEl.setAttribute('aria-hidden', 'true');
+            }
+
+            document.querySelectorAll('[data-confirm-map="true"]').forEach((trigger) => {
+                trigger.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    modalEl.classList.add('is-open');
+                    modalEl.setAttribute('aria-hidden', 'false');
+                });
+            });
+
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            if (openLink) openLink.addEventListener('click', closeModal);
+            modalEl.addEventListener('click', (event) => {
+                if (event.target === modalEl) closeModal();
+            });
+            window.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modalEl.classList.contains('is-open')) {
+                    closeModal();
+                }
+            });
+        })();
     </script>
     <script src="/security-shield.js" defer></script>
 </body>

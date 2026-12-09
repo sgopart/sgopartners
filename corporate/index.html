@@ -8,9 +8,9 @@
     <meta name="description"
         content="SGO Partners（エスジーオー・パートナーズ）の会社情報。経営者の外部事業推進パートナーとして、事業立ち上げ支援、経営伴走・顧問、実行支援・業務改善を提供しています。理念・会社概要・代表者・アクセス。">
     <meta name="keywords"
-        content="SGO Partners,外部事業推進パートナー,事業立ち上げ支援,経営伴走,経営顧問,実行支援,業務改善,Keigo Suzuki,企業理念,横浜,神奈川,東京">
+        content="SGO Partners,外部事業推進パートナー,事業立ち上げ支援,経営伴走,経営顧問,実行支援,業務改善,企業理念,横浜,神奈川,東京">
     <meta name="google-site-verification" content="u-dGhMf8eaO_QRSLSGIqIjMotpAHqT6uVXpbfUK-xkI">
-    <meta name="author" content="SGO Partners (Keigo Suzuki)">
+    <meta name="author" content="SGO Partners">
     <link rel="canonical" href="https://sgopartners.com/corporate">
 
     <!-- GEO / Local SEO Meta Tags -->
@@ -25,7 +25,9 @@
     <meta property="og:title" content="会社情報｜SGO Partners（横浜・桜木町）">
     <meta property="og:description"
         content="経営者の外部事業推進パートナー、SGO Partnersの会社情報。理念、事業内容、会社概要、代表者、アクセス。">
-    <meta property="og:image" content="https://sgopartners.com/assets/sgo-logo-black.png">
+    <meta property="og:image" content="https://sgopartners.com/assets/ogp-sgo-partners.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="SGO Partners">
     <meta property="og:locale" content="ja_JP">
 
@@ -34,7 +36,7 @@
     <meta name="twitter:title" content="会社情報｜SGO Partners（横浜・桜木町）">
     <meta name="twitter:description"
         content="経営者の外部事業推進パートナー、SGO Partnersの会社情報。理念、事業内容、会社概要、代表者、アクセス。">
-    <meta name="twitter:image" content="https://sgopartners.com/assets/sgo-logo-black.png">
+    <meta name="twitter:image" content="https://sgopartners.com/assets/ogp-sgo-partners.png">
 
     <!-- Google Fonts: Architectural Swiss Minimalism -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,10 +73,6 @@
       "slogan": "事業の輪郭を、ともに描く。",
       "description": "経営者の外部事業推進パートナー。事業立ち上げ支援、経営伴走・顧問、実行支援・業務改善を提供。",
       "email": "info@sgopartners.jp",
-      "founder": {
-        "@type": "Person",
-        "name": "Keigo Suzuki"
-      },
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "桜木町1-101-1 クロスゲート7F",
@@ -91,7 +89,8 @@
       "areaServed": ["神奈川県", "東京都", "日本（オンライン）"],
       "sameAs": [
         "https://x.com/sgo_partners_",
-        "https://www.instagram.com/sgo_partners_official"
+        "https://www.instagram.com/sgo_partners_official",
+        "https://www.facebook.com/share/1DpXE86p9d/"
       ]
     }
     </script>
@@ -695,6 +694,27 @@
             border-bottom-color: var(--sw-ink);
         }
 
+        .sw-privacy-agree {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #27272a;
+            cursor: pointer;
+        }
+
+        .sw-privacy-agree input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--sw-ink);
+            cursor: pointer;
+        }
+
+        .sw-privacy-agree a {
+            color: var(--sw-ink);
+            text-underline-offset: 4px;
+        }
+
         .sw-submit {
             align-self: flex-start;
             padding: 15px 36px;
@@ -777,6 +797,150 @@
             color: var(--sw-white);
         }
 
+        /* Google Maps Hover Link & Confirmation Modal */
+        .corp-map-link {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .corp-map-link-text {
+            border-bottom: 1px dashed rgba(14, 14, 16, 0.35);
+            padding-bottom: 1px;
+            transition: border-color 0.25s ease, color 0.25s ease;
+        }
+        .corp-map-link--dark .corp-map-link-text {
+            border-bottom-color: rgba(255, 255, 255, 0.38);
+        }
+        .corp-map-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            border: 1px solid rgba(14, 14, 16, 0.24);
+            color: var(--sw-muted-light);
+            background: rgba(14, 14, 16, 0.03);
+            transition: all 0.25s var(--sw-ease);
+            white-space: nowrap;
+        }
+        .corp-map-link--dark .corp-map-badge {
+            border-color: rgba(255, 255, 255, 0.24);
+            color: rgba(255, 255, 255, 0.76);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .corp-map-link:hover .corp-map-link-text {
+            border-bottom-style: solid;
+            border-bottom-color: var(--sw-ink);
+        }
+        .corp-map-link--dark:hover .corp-map-link-text {
+            border-bottom-color: var(--sw-white);
+            color: var(--sw-white);
+        }
+        .corp-map-link:hover .corp-map-badge {
+            background: var(--sw-ink);
+            border-color: var(--sw-ink);
+            color: var(--sw-white);
+        }
+        .corp-map-link--dark:hover .corp-map-badge {
+            background: var(--sw-white);
+            border-color: var(--sw-white);
+            color: var(--sw-ink);
+        }
+        .sgo-map-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(9, 9, 11, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .sgo-map-modal-backdrop.is-open {
+            display: flex;
+        }
+        .sgo-map-modal {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: var(--sw-white);
+            color: var(--sw-ink);
+            border: 1px solid var(--sw-line-light-strong);
+            padding: 32px 28px 28px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+        }
+        .sgo-map-modal-kicker {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            color: var(--sw-muted-light);
+            margin-bottom: 10px;
+        }
+        .sgo-map-modal-title {
+            font-family: var(--sw-font-serif-jp);
+            font-size: 21px;
+            font-weight: 500;
+            line-height: 1.4;
+            margin: 0 0 14px;
+            color: var(--sw-ink);
+        }
+        .sgo-map-modal-address {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: #27272a;
+            margin: 0 0 24px;
+            padding: 14px 16px;
+            background: var(--sw-paper);
+            border: 1px solid var(--sw-line-light);
+        }
+        .sgo-map-modal-address span {
+            font-size: 12px;
+            color: var(--sw-muted-light);
+        }
+        .sgo-map-modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .sgo-map-btn-cancel {
+            appearance: none;
+            padding: 12px 18px;
+            background: transparent;
+            border: 1px solid var(--sw-line-light-strong);
+            color: var(--sw-ink);
+            font-family: var(--sw-font-sans);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .sgo-map-btn-open {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 20px;
+            background: var(--sw-ink);
+            border: 1px solid var(--sw-ink);
+            color: var(--sw-white);
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        @media (max-width: 480px) {
+            .sgo-map-modal { padding: 26px 20px 22px; }
+            .sgo-map-modal-actions { flex-direction: column-reverse; }
+            .sgo-map-btn-cancel, .sgo-map-btn-open { width: 100%; text-align: center; }
+        }
+
         @media (max-width: 960px) {
             .sw-container {
                 padding: 0 28px;
@@ -855,6 +1019,7 @@
             </a>
             <nav class="sw-nav" aria-label="コーポレートナビゲーション">
                 <a href="/">Top</a>
+                <a href="/industry-guide">業種別ガイド</a>
                 <a href="#founder">Founder</a>
                 <a href="#company">Overview</a>
                 <a href="#access">Access</a>
@@ -871,6 +1036,7 @@
     <div class="sw-mobile-drawer" id="mobile-drawer" aria-hidden="true">
         <nav class="sw-mobile-links" aria-label="モバイルナビゲーション">
             <a href="/" onclick="closeMenu()">Top <span>HOME</span></a>
+            <a href="/industry-guide" onclick="closeMenu()">業種別ガイド <span>GUIDE</span></a>
             <a href="#founder" onclick="closeMenu()">Founder <span>01</span></a>
             <a href="#company" onclick="closeMenu()">Overview <span>02</span></a>
             <a href="#access" onclick="closeMenu()">Access <span>03</span></a>
@@ -908,16 +1074,16 @@
                 <div class="sw-two-col">
                     <div class="sw-founder-top-head">
                         <span class="sw-heading-en">Founder</span>
-                        <h2 class="sw-heading-jp">Keigo Suzuki</h2>
+                        <h2 class="sw-heading-jp">代表の歩みと原点</h2>
                     </div>
                     <div class="sw-body-text">
-                        <h3 class="sw-founder-quote">成功の再現性など、容易に語らない。</h3>
-                        <p>建設・設備会社の経営から、音楽・イベント事業のプロデュースまで。25年間、異なる分野で事業の立ち上げと運営を担ってきました。健康上の理由による会社解散も、自ら経験しています。</p>
-                        <p>創業、経営、撤退、再起。すべてを通過して見えたのは、机上の経営論と現場の現実との決定的な差でした。再起のなかで多くの経営者や起業家から相談を受けるようになり、現在は「自らの事業を追う側」ではなく、「意思決定者の隣で事業を動かすパートナー」として向き合っています。</p>
-                        <p>資金、組織、市場環境、そしてリーダーが背負う重圧。現場の肌感覚と冷静な視座で、経営の次の一手を、確かな前進へとつなげます。</p>
+                        <h3 class="sw-founder-quote">立派な理論ではなく現実を知ろうとする者だけが、描ける輪郭がある。</h3>
+                        <p>建設・設備の現場実務から、音楽・イベント事業の運営・プロデュースまで、四半世紀にわたり事業の最前線に立ち続けてきました。創業、拡大、そして撤退と再起。経営の光も影も、すべて当事者として引き受けてきました。</p>
+                        <p>だからこそ、他社の成功法則を安易に当てはめることはしません。事業にはそれぞれ固有の問題があり、解決策は目の前の現場にしか存在しないからです。経営者が困ったとき本当に欲しいのは、分厚い提案書ではなく「今の資金と人手で、明日なにから手を打つべきか？」を一緒に見極め、気づきを与え、そして動いてくれる相手です。</p>
+                        <p>資金繰り、組織、市場の変化、そして意思決定を一人で背負う重圧。現場の肌感覚を知る当事者視点と、AIをはじめとする現代の実行力を掛け合わせ、貴社の次の一手を確かな前進へとつなげます。</p>
                         <div class="sw-founder-sign">
-                            <strong>Keigo Suzuki</strong>
-                            <span>Founder &amp; Strategic Partner</span>
+                            <strong>Founder &amp; Strategic Partner</strong>
+                            <span>SGO Partners</span>
                         </div>
                     </div>
                 </div>
@@ -943,12 +1109,17 @@
                                 <td>SGO Partners（エスジーオー・パートナーズ）</td>
                             </tr>
                             <tr>
-                                <th>代表者</th>
-                                <td>Keigo Suzuki</td>
+                                <th>代表</th>
+                                <td>Founder / Strategic Partner（ご請求に応じて遅滞なく開示いたします）</td>
                             </tr>
                             <tr>
                                 <th>所在地</th>
-                                <td>〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F</td>
+                                <td>
+                                    <a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A1%9C%E6%9C%A8%E7%94%BA1-101-1+%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B2%E3%83%BC%E3%83%88" data-confirm-map="true" class="corp-map-link" title="Google マップで開く">
+                                        <span class="corp-map-link-text">〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F</span>
+                                        <span class="corp-map-badge">Google マップ ↗</span>
+                                    </a>
+                                </td>
                             </tr>
                             <tr>
                                 <th>事業内容</th>
@@ -978,8 +1149,14 @@
                 <div class="sw-access-grid">
                     <div>
                         <h2 class="sw-access-title">横浜・桜木町 クロスゲート7F</h2>
-                        <p class="sw-map-address">〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F<br>JR桜木町駅より徒歩1分</p>
-                        <a href="https://maps.google.com/?q=神奈川県横浜市中区桜木町1-101-1+クロスゲート" target="_blank" rel="noopener noreferrer" class="sw-map-btn">
+                        <p class="sw-map-address">
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A1%9C%E6%9C%A8%E7%94%BA1-101-1+%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B2%E3%83%BC%E3%83%88" data-confirm-map="true" class="corp-map-link corp-map-link--dark" title="Google マップで開く">
+                                <span class="corp-map-link-text">〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F</span>
+                                <span class="corp-map-badge">Google マップ ↗</span>
+                            </a>
+                            <br>JR桜木町駅より徒歩1分
+                        </p>
+                        <a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A1%9C%E6%9C%A8%E7%94%BA1-101-1+%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B2%E3%83%BC%E3%83%88" data-confirm-map="true" target="_blank" rel="noopener noreferrer" class="sw-map-btn">
                             GOOGLE MAPS ↗
                         </a>
                     </div>
@@ -1028,6 +1205,10 @@
                                     <label for="corp-message">MESSAGE / メッセージ *</label>
                                     <textarea id="corp-message" name="message" rows="4" placeholder="お問い合わせ内容をご記入ください。" required></textarea>
                                 </div>
+                                <label class="sw-privacy-agree">
+                                    <input id="corp-privacy" type="checkbox" required>
+                                    <span><a href="/privacy" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>に同意する</span>
+                                </label>
                                 <button type="submit" class="sw-submit" id="submit-btn">SEND MESSAGE ↗</button>
                             </form>
                         </div>
@@ -1049,6 +1230,7 @@
             <span class="sw-footer-copy">&copy; 2026 SGO PARTNERS. All Rights Reserved.</span>
             <div class="sw-footer-links">
                 <a href="/">Top</a>
+                <a href="/industry-guide">業種別ガイド</a>
                 <a href="https://www.instagram.com/sgo_partners_official" target="_blank" rel="noopener noreferrer">Instagram</a>
                 <a href="https://x.com/sgo_partners_" target="_blank" rel="noopener noreferrer">X</a>
                 <a href="https://www.facebook.com/share/1DpXE86p9d/" target="_blank" rel="noopener noreferrer">Facebook</a>
@@ -1056,6 +1238,22 @@
             </div>
         </div>
     </footer>
+
+    <!-- Google Maps Confirmation Dialog -->
+    <div id="sgo-map-modal" class="sgo-map-modal-backdrop" role="presentation" aria-hidden="true">
+        <div class="sgo-map-modal" role="dialog" aria-modal="true" aria-labelledby="sgo-map-modal-title">
+            <span class="sgo-map-modal-kicker">GOOGLE MAPS / EXTERNAL LINK</span>
+            <h3 id="sgo-map-modal-title" class="sgo-map-modal-title">Google マップで開きますか？</h3>
+            <p class="sgo-map-modal-address">
+                〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F<br>
+                <span>JR桜木町駅 徒歩1分・みなとみらい線 馬車道駅 徒歩3分</span>
+            </p>
+            <div class="sgo-map-modal-actions">
+                <button type="button" id="sgo-map-cancel" class="sgo-map-btn-cancel">キャンセル</button>
+                <a id="sgo-map-open" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E6%A8%AA%E6%B5%9C%E5%B8%82%E4%B8%AD%E5%8C%BA%E6%A1%9C%E6%9C%A8%E7%94%BA1-101-1+%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B2%E3%83%BC%E3%83%88" target="_blank" rel="noopener noreferrer" class="sgo-map-btn-open">Google マップを開く ↗</a>
+            </div>
+        </div>
+    </div>
 
     <script>
         // Header Scroll Effect
@@ -1126,6 +1324,38 @@
                 submitBtn.textContent = 'SEND MESSAGE ↗';
             }
         }
+
+        // Google マップ確認モーダル制御
+        (function initMapConfirmModal() {
+            const modalEl = document.getElementById('sgo-map-modal');
+            const cancelBtn = document.getElementById('sgo-map-cancel');
+            const openLink = document.getElementById('sgo-map-open');
+            if (!modalEl) return;
+
+            function closeModal() {
+                modalEl.classList.remove('is-open');
+                modalEl.setAttribute('aria-hidden', 'true');
+            }
+
+            document.querySelectorAll('[data-confirm-map="true"]').forEach((trigger) => {
+                trigger.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    modalEl.classList.add('is-open');
+                    modalEl.setAttribute('aria-hidden', 'false');
+                });
+            });
+
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            if (openLink) openLink.addEventListener('click', closeModal);
+            modalEl.addEventListener('click', (event) => {
+                if (event.target === modalEl) closeModal();
+            });
+            window.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modalEl.classList.contains('is-open')) {
+                    closeModal();
+                }
+            });
+        })();
 
         // Architectural Light Canvas (Lightweight 60fps interactive light & Swiss grid)
         (function initCorpCanvas() {

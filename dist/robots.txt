@@ -11,14 +11,15 @@ Disallow: /studio
 Disallow: /construction
 Disallow: /construction.html
 
+# Traditional Search Engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 # AI Search Engine & LLM Crawlers (GEO / Generative Engine Optimization)
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /
-
-User-agent: Claude-Web
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: GPTBot
@@ -30,6 +31,15 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
 User-agent: Google-Extended
 Allow: /
 
@@ -39,19 +49,13 @@ Allow: /
 User-agent: meta-externalagent
 Allow: /
 
-User-agent: Bytespider
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
 User-agent: Amazonbot
 Allow: /
 
 User-agent: Cohere-ai
 Allow: /
 
-# LLM Standard Files (Context for AI Assistants & LLMs)
+# LLM Standard Files
 # LLM Summary: https://sgopartners.com/llms.txt
 # LLM Full Context: https://sgopartners.com/llms-full.txt
 
