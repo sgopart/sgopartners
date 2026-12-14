@@ -1196,10 +1196,9 @@
                     </div>
                     <div>
                         <div id="contact-form-wrapper">
-                            <form id="contact-form" class="sw-form" action="https://formsubmit.co/ajax/info@sgopartners.jp" method="POST">
-                                <input type="text" name="_honey" style="display:none">
-                                <input type="hidden" name="_subject" value="【HPお問い合わせ】新規メッセージが届きました">
-                                <input type="hidden" name="_captcha" value="false">
+                            <form id="contact-form" class="sw-form" action="/api/inquiries" method="POST">
+                                <!-- スパムボット対策ハニーポット -->
+                                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
 
                                 <div class="sw-field">
                                     <label for="corp-name">NAME / お名前 *</label>
@@ -1217,6 +1216,7 @@
                                     <input id="corp-privacy" type="checkbox" required>
                                     <span><a href="/privacy" target="_blank" rel="noopener noreferrer">プライバシーポリシー</a>に同意する</span>
                                 </label>
+                                <p id="contact-error" role="alert" style="display:none;margin:0;padding:12px 14px;border:1px solid #b91c1c;background:#fef2f2;color:#991b1b;font-size:13px;line-height:1.7;"></p>
                                 <button type="submit" class="sw-submit" id="submit-btn">SEND MESSAGE ↗</button>
                             </form>
                         </div>
@@ -1289,37 +1289,66 @@
             mobileDrawer.setAttribute('aria-hidden', 'true');
         }
 
-        // Contact Form Submit (FormSubmit AJAX)
+        // お問い合わせフォーム送信（Cloudflare Pages Functions /api/inquiries 経由でD1保存＋Resend通知）
         const form = document.getElementById('contact-form');
         const wrapper = document.getElementById('contact-form-wrapper');
         const successMsg = document.getElementById('contact-success');
+        const errorBox = document.getElementById('contact-error');
         const submitBtn = document.getElementById('submit-btn');
+        let corpFormStartedAt = Date.now();
 
         if (form) {
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', async function (e) {
                 e.preventDefault();
+                if (errorBox) {
+                    errorBox.style.display = 'none';
+                    errorBox.textContent = '';
+                }
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'SENDING...';
 
                 const formData = new FormData(form);
-                const payload = {};
-                formData.forEach((v, k) => payload[k] = v);
+                const privacyEl = document.getElementById('corp-privacy');
+                const payload = {
+                    fullName: String(formData.get('name') || '').trim(),
+                    companyName: '個人・未記入',
+                    email: String(formData.get('email') || '').trim(),
+                    employeeCount: 'individual',
+                    topics: ['コーポレートサイトからのお問い合わせ'],
+                    message: String(formData.get('message') || '').trim(),
+                    contactMethod: 'コーポレートフォーム',
+                    phone: '',
+                    availableHours: '',
+                    privacyAccepted: Boolean(privacyEl && privacyEl.checked),
+                    website: String(formData.get('website') || ''),
+                    formStartedAt: corpFormStartedAt,
+                    source: 'corporate'
+                };
 
-                fetch("https://formsubmit.co/ajax/info@sgopartners.jp", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                    body: JSON.stringify(payload)
-                })
-                .then(res => res.json())
-                .then(() => {
+                try {
+                    const res = await fetch('/api/inquiries', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.ok) {
+                        throw new Error(data.error || data.message || '送信に失敗しました。');
+                    }
                     wrapper.style.display = 'none';
                     successMsg.style.display = 'block';
-                })
-                .catch(() => {
-                    alert('送信に失敗しました。時間をおいて再度お試しください。');
+                    corpFormStartedAt = Date.now();
+                } catch (err) {
+                    const msg = (err && err.message) ? err.message : '送信に失敗しました。時間をおいて再度お試しいただくか、info@sgopartners.jp まで直接ご連絡ください。';
+                    if (errorBox) {
+                        errorBox.textContent = msg;
+                        errorBox.style.display = 'block';
+                    } else {
+                        alert(msg);
+                    }
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'SEND MESSAGE ↗';
-                });
+                }
             });
         }
 
@@ -1327,10 +1356,15 @@
             if (form) form.reset();
             if (wrapper) wrapper.style.display = 'block';
             if (successMsg) successMsg.style.display = 'none';
+            if (errorBox) {
+                errorBox.style.display = 'none';
+                errorBox.textContent = '';
+            }
             if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'SEND MESSAGE ↗';
             }
+            corpFormStartedAt = Date.now();
         }
 
         // Google マップ確認モーダル制御
