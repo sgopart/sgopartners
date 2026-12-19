@@ -37,7 +37,7 @@ function escapeHtml(str = "") {
 function buildNotificationEmail(data) {
   const sourceLabel =
     data.source === "corporate"
-      ? "コーポレートページ (/corporate)"
+      ? "事業情報ページ (/corporate)"
       : data.source === "industry-guide"
       ? "業種別ガイド (/industry-guide)"
       : "トップページ (/)";
@@ -328,7 +328,7 @@ export async function onRequestPost({ request, env }) {
     let cleanTopics = rawTopics.map((t) => sanitizeSingleLine(t, 100)).filter(Boolean).slice(0, 20);
     if (cleanTopics.length === 0) {
       cleanTopics = [
-        cleanSource === "corporate" ? "コーポレートサイトからのお問い合わせ" : "お問い合わせ",
+        cleanSource === "corporate" ? "事業情報ページからのお問い合わせ" : "お問い合わせ",
       ];
     }
 

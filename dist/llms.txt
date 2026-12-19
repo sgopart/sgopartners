@@ -32,7 +32,6 @@ SGO Partnersは、中小企業・小規模事業者・個人事業主・起業�
 
 ## 基本情報
 - 屋号: SGO Partners（エスジーオー・パートナーズ）
-- 資本金: 500万円
 - 所在地: 〒231-0062 神奈川県横浜市中区桜木町1-101-1 クロスゲート7F（JR桜木町駅 徒歩1分・みなとみらい線 馬車道駅 徒歩3分）
 - 対応エリア: 神奈川県・東京都・日本全国（オンライン）
 - メール: info@sgopartners.jp
@@ -42,5 +41,5 @@ SGO Partnersは、中小企業・小規模事業者・個人事業主・起業�
 ## 関連ドキュメント
 - [業種別・経営課題とAI活用ガイド](https://sgopartners.com/industry-guide)
 - [詳細版ナレッジ (llms-full.txt)](https://sgopartners.com/llms-full.txt)
-- [会社情報 (Corporate)](https://sgopartners.com/corporate)
+- [事業情報 (Profile)](https://sgopartners.com/corporate)
 - [プライバシーポリシー](https://sgopartners.com/privacy)
