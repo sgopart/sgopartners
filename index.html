@@ -75,7 +75,7 @@
       window.gtag = gtag;
       gtag('js', new Date());
       // 管理画面・プライベートスタジオは公開アクセス計測から除外
-      var isPrivateRoute = /^\/(admin|mobile|studio)/i.test(window.location.pathname) || /^#(admin|mobile|studio)/i.test(window.location.hash);
+      var isPrivateRoute = /^\/(admin|mobile|studio|advisory)/i.test(window.location.pathname) || /^#(admin|mobile|studio|advisory)/i.test(window.location.hash);
       if (!isPrivateRoute) {
         gtag('config', 'G-XRDY99CY7G', { send_page_view: true });
       }
@@ -207,8 +207,8 @@
       ]
     }
     </script>
-    <script type="module" crossorigin src="/assets/index-B7Z7x5VO.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DX5Uw6TR.css">
+    <script type="module" crossorigin src="/assets/index-BE6alHEL.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Djodxkgh.css">
   </head>
   <body>
     <!--

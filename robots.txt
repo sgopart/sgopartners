@@ -4,6 +4,8 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin/
+Disallow: /advisory
+Disallow: /admin/advisory
 Disallow: /api/
 Disallow: /mobile
 Disallow: /mobile.html
