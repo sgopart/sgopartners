@@ -142,12 +142,12 @@ ${details ? `【着眼点・こだわり・現場メモ】: ${details}` : ""}
   "essay": "記事全文（タイトル、本文、今日も頑張って行きましょう。\\nそしてご苦労様でした！、ハッシュタグまで含めた完全原稿）"
 }`;
 
-    // Google APIの高速・安定モデル多重フォールバック（実在する最新のflash系を最優先）
+    // Google APIの高速・安定モデル多重フォールバック（最新3.x系を最優先）
     const candidateModels = [
-      "gemini-flash-latest",
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
       "gemini-flash-lite-latest",
-      "gemini-2.5-flash-lite"
+      "gemini-flash-latest"
     ];
 
     let essayText = "";

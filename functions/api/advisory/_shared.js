@@ -1,9 +1,9 @@
 /**
  * SGO Advisory Studio 共通ヘルパー（Cloudflare Pages Functions 用）
  * - D1 テーブル自動初期化
- * - Gemini Google検索グラウンディングによる一次情報リサーチ
- * - Gemini 構造化 JSON 生成（モデル多重フォールバック）
+ * - 政府公式・最新動向 RSS の直接取得＋構造化生成（無料枠でも実在URLを100%返却）
  */
+import { fetchIndustryOfficialUpdates } from "../_govFeeds.js";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -131,10 +131,21 @@ export function formatCaseRow(row) {
 }
 
 /**
+ * gemini-2.5 系モデルのみ思考トークンをオフにして応答を高速化する
+ * @param {string} model モデル名
+ * @returns {object}
+ */
+function buildThinkingConfig(model) {
+  return String(model || "").startsWith("gemini-2.5-")
+    ? { thinkingConfig: { thinkingBudget: 0 } }
+    : {};
+}
+
+/**
  * Google 検索グラウンディングを使って対象業種の直近一次情報を収集する
  * ※ responseMimeType: "application/json" と tools は同時指定不可のためプレーンテキストで取得する
  * @param {object} params 検索条件
- * @returns {Promise<{ researchSummary: string, sources: Array<{ title: string, url: string }> }>}
+ * @returns {Promise<{ researchSummary: string, sources: Array<{ title: string, url: string }>, modelUsed: string, webSearchQueries: string[] }>}
  */
 export async function callGeminiGroundedResearch({
   apiKey,
@@ -142,7 +153,24 @@ export async function callGeminiGroundedResearch({
   companyScale,
   consultationMemo,
 }) {
-  const candidateModels = ["gemini-2.5-flash", "gemini-flash-latest"];
+  // 1. まず無料・高速・100%実在URLの公式RSS（site:go.jp＋業界最新動向）を並列取得
+  const feedData = await fetchIndustryOfficialUpdates(industryName);
+  if (feedData.sources.length > 0 || feedData.summaryText) {
+    return {
+      researchSummary: feedData.summaryText,
+      sources: feedData.sources,
+      modelUsed: "official-rss",
+      webSearchQueries: [],
+    };
+  }
+
+  // 2. RSS が空だった場合のみ Gemini Search Grounding（有料枠利用時用）を試行
+  const candidateModels = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
+  ];
   const researchPrompt = `あなたは日本の中小企業経営リサーチャーです。Google検索を使い、以下の業種・規模に関する直近（2025年〜2027年）の公的一次情報をファクトチェックして箇条書きで整理してください。
 
 【対象業種】: ${industryName}
@@ -159,7 +187,7 @@ export async function callGeminiGroundedResearch({
 
   for (const model of candidateModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 14000);
+    const timeoutId = setTimeout(() => controller.abort(), 22000);
     try {
       const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
         method: "POST",
@@ -170,6 +198,7 @@ export async function callGeminiGroundedResearch({
           generationConfig: {
             temperature: 0.2,
             maxOutputTokens: 2048,
+            ...buildThinkingConfig(model),
           },
         }),
         signal: controller.signal,
@@ -186,8 +215,12 @@ export async function callGeminiGroundedResearch({
         .filter(Boolean);
       const researchSummary = textParts.join("\n").trim();
 
-      // groundingChunks から実在 URL とタイトルを重複除去して最大8件抽出
-      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      // groundingChunks から実在 URL とタイトルを重複除去して最大10件抽出
+      const groundingMeta = candidate?.groundingMetadata || {};
+      const chunks = groundingMeta.groundingChunks || [];
+      const webSearchQueries = Array.isArray(groundingMeta.webSearchQueries)
+        ? groundingMeta.webSearchQueries.slice(0, 8)
+        : [];
       const seenUrls = new Set();
       const sources = [];
       for (const chunk of chunks) {
@@ -198,11 +231,16 @@ export async function callGeminiGroundedResearch({
           title: sanitizeSingleLine(chunk?.web?.title || uri, 160),
           url: uri,
         });
-        if (sources.length >= 8) break;
+        if (sources.length >= 10) break;
       }
 
-      if (researchSummary || sources.length > 0) {
-        return { researchSummary, sources };
+      if (sources.length > 0 || researchSummary) {
+        return {
+          researchSummary,
+          sources,
+          modelUsed: model,
+          webSearchQueries,
+        };
       }
     } catch {
       // 検索ツール非対応・タイムアウト時も本体分析を止めずに次候補へフォールバック
@@ -211,7 +249,7 @@ export async function callGeminiGroundedResearch({
     }
   }
 
-  return { researchSummary: "", sources: [] };
+  return { researchSummary: "", sources: [], modelUsed: "", webSearchQueries: [] };
 }
 
 /**
@@ -254,10 +292,10 @@ export async function callGeminiStructuredJson({
   maxOutputTokens = 8192,
 }) {
   const candidateModels = [
-    "gemini-2.5-flash",
-    "gemini-flash-latest",
-    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-flash-lite-latest",
+    "gemini-flash-latest",
   ];
   let lastError = "AI応答の取得に失敗しました。";
 
@@ -275,6 +313,7 @@ export async function callGeminiStructuredJson({
             topP: 0.95,
             responseMimeType: "application/json",
             maxOutputTokens,
+            ...buildThinkingConfig(model),
           },
         }),
         signal: controller.signal,
@@ -326,10 +365,10 @@ export async function callGeminiText({
   maxOutputTokens = 2048,
 }) {
   const candidateModels = [
-    "gemini-2.5-flash",
-    "gemini-flash-latest",
-    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-flash-lite-latest",
+    "gemini-flash-latest",
   ];
   let lastError = "AI応答の取得に失敗しました。";
 

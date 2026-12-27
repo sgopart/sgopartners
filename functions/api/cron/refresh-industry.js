@@ -4,6 +4,7 @@
  * POST /api/cron/refresh-industry -> 自動更新実行／ドライラン／ロールバック（X-Cron-Secret または運営者セッション必須）
  */
 import { authenticateAdmin, timingSafeEqualStr } from "../_auth.js";
+import { fetchWeeklyOfficialUpdates } from "../_govFeeds.js";
 import {
   ensureIndustryRevisionsTable,
   escapeHtml,
@@ -18,7 +19,6 @@ import {
   sanitizeText,
 } from "../advisory/_shared.js";
 
-const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_FROM_EMAIL = "SGO Partners <noreply@sgopartners.com>";
 const DEFAULT_REPORT_RECIPIENT = "sgopartners@gmail.com";
 
@@ -51,10 +51,18 @@ async function authorizeRefreshRequest(request, env) {
 
 /**
  * 1グループ分の Google 検索グラウンディング一次情報調査を実行する
+ * - gemini-2.5 系モデルには thinkingBudget: 0 を設定して思考待ち遅延を排除
+ * - dryRun 診断用にモデルごとの応答ステータス・所要時間・取得チャンク数を収集する
  */
 async function runGroundedGroupSearch({ apiKey, groupLabel, queryScope }) {
-  const candidateModels = ["gemini-2.5-flash", "gemini-flash-latest"];
+  const candidateModels = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
+  ];
   const todayJst = getTodayJst();
+  const attempts = [];
   const prompt = `あなたは日本の中小企業向け公的一次情報アナリストです。本日は ${todayJst} です。
 Google検索を使い、直近1〜2週間以内に公表・施行・閣議決定・改定された「公式一次情報」のみを調べて日本語箇条書きで報告してください。
 
@@ -67,8 +75,12 @@ Google検索を使い、直近1〜2週間以内に公表・施行・閣議決定
 - 直近1〜2週間で特筆すべき新発表がなければ「直近の新規重要発表なし」と正直に記載すること。`;
 
   for (const model of candidateModels) {
+    const startedAt = Date.now();
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 14000);
+    const timeoutId = setTimeout(() => controller.abort(), 22000);
+    const thinkingCfg = model.startsWith("gemini-2.5-")
+      ? { thinkingConfig: { thinkingBudget: 0 } }
+      : {};
     try {
       const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
         method: "POST",
@@ -79,12 +91,19 @@ Google検索を使い、直近1〜2週間以内に公表・施行・閣議決定
           generationConfig: {
             temperature: 0.15,
             maxOutputTokens: 2048,
+            ...thinkingCfg,
           },
         }),
         signal: controller.signal,
       });
 
-      if (!response.ok) continue;
+      const elapsedMs = Date.now() - startedAt;
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        const errMsg = sanitizeSingleLine(errBody?.error?.message || `HTTP ${response.status}`, 180);
+        attempts.push({ model, status: response.status, elapsedMs, chunkCount: 0, queryCount: 0, error: errMsg });
+        continue;
+      }
 
       const payload = await response.json();
       const candidate = payload?.candidates?.[0];
@@ -93,7 +112,11 @@ Google検索を使い、直近1〜2週間以内に公表・施行・閣議決定
         .join("\n")
         .trim();
 
-      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const groundingMeta = candidate?.groundingMetadata || {};
+      const chunks = groundingMeta.groundingChunks || [];
+      const webSearchQueries = Array.isArray(groundingMeta.webSearchQueries)
+        ? groundingMeta.webSearchQueries.slice(0, 8)
+        : [];
       const seen = new Set();
       const sources = [];
       for (const ch of chunks) {
@@ -104,18 +127,34 @@ Google検索を使い、直近1〜2週間以内に公表・施行・閣議決定
           title: sanitizeSingleLine(ch?.web?.title || uri, 160),
           url: uri,
         });
-        if (sources.length >= 8) break;
+        if (sources.length >= 10) break;
       }
+      attempts.push({
+        model,
+        status: response.status,
+        elapsedMs,
+        chunkCount: sources.length,
+        queryCount: webSearchQueries.length,
+        summaryLen: summary.length,
+        error: "",
+      });
       if (summary || sources.length > 0) {
-        return { groupLabel, summary, sources };
+        return { groupLabel, summary, sources, webSearchQueries, attempts };
       }
-    } catch {
-      // 次候補モデルへフォールバック
+    } catch (err) {
+      attempts.push({
+        model,
+        status: 0,
+        elapsedMs: Date.now() - startedAt,
+        chunkCount: 0,
+        queryCount: 0,
+        error: sanitizeSingleLine(err?.message || "timeout_or_network_error", 160),
+      });
     } finally {
       clearTimeout(timeoutId);
     }
   }
-  return { groupLabel, summary: "", sources: [] };
+  return { groupLabel, summary: "", sources: [], webSearchQueries: [], attempts };
 }
 
 /**
@@ -380,30 +419,9 @@ export async function onRequestPost({ request, env }) {
   try {
     const currentData = await getLatestPublishedGuides(env?.DB);
 
-    // 2グループ並列で Google 検索グラウンディングを実行
-    const [groupA, groupB] = await Promise.all([
-      runGroundedGroupSearch({
-        apiKey,
-        groupLabel: "経済・取引適正化・税制・建設物流・個人情報",
-        queryScope:
-          "中小企業庁・経済産業省（省力化投資補助金・AX実装デジタル化投資補助金・予算案）・財務省（税制改正大綱・インボイス）・公正取引委員会（取適法・価格転嫁調査・物流特殊指定）・国土交通省（建設業法・物流効率化法）・個人情報保護委員会（改正法施行）",
-      }),
-      runGroundedGroupSearch({
-        apiKey,
-        groupLabel: "労働・医療介護福祉・食料・広告・観光・風営法",
-        queryScope:
-          "厚生労働省（最低賃金・診療報酬・介護報酬・障害福祉報酬改定）・農林水産省（食料システム法・スマート農業）・消費者庁（景表法・ステマ規制・生成AI広告）・観光庁（インバウンド省力化）・警察庁（改正風営法・古物営業法）・主要公式業界統計",
-      }),
-    ]);
-
-    const seenUrls = new Set();
-    const allSources = [];
-    for (const s of [...groupA.sources, ...groupB.sources]) {
-      if (seenUrls.has(s.url)) continue;
-      seenUrls.add(s.url);
-      allSources.push(s);
-      if (allSources.length >= 14) break;
-    }
+    // 政府6省庁公式RSS/Atom＋Google News (site:go.jp) から実在の一次情報を並列直接取得
+    const officialFeedResult = await fetchWeeklyOfficialUpdates();
+    const allSources = officialFeedResult.sources || [];
 
     const digestForModel = currentData.guides.map((g) => ({
       id: g.id,
@@ -415,21 +433,18 @@ export async function onRequestPost({ request, env }) {
 
     const patchPrompt = `あなたは SGO Partners の「業種別・経営課題とAI活用ガイド（全${currentData.guides.length}業種）」の厳格なファクトチェック編集長です。
 本日は ${verifiedDate} です。
-以下の【直近の公式一次情報リサーチ結果】と【現行データ一覧】を突き合わせ、**政府・省庁・公式団体の正式発表により実質的な書き換えが必要な業種のみ**差分パッチを作成してください。
+以下の【政府・省庁公式RSSから直接取得した最新一次情報一覧】と【現行データ一覧】を突き合わせ、**政府・省庁・公式団体の正式発表により実質的な書き換えが必要な業種のみ**差分パッチを作成してください。
 
 厳守ルール:
-1. 推測・噂・民間ブログの未確認情報での書き換えは厳禁。正式発表で内容が更新・確定した業種だけを選ぶこと。
+1. 下記リストに実在する公式発表に基づく更新のみを採用すること。推測・噂・未確認情報での書き換えは厳禁。
 2. 今週、実質的な変更がない業種は絶対に含めないこと（変更不要な週は updates を空配列 [] にする）。
 3. 更新する業種は重要度の高いものから最大6業種まで。
 4. 既存の id と一字一句完全一致させること。
 5. 各文章は SGO Partners 独自の経営実務トーン（外部文章の丸コピー禁止）で簡潔かつ正確に書くこと。
 6. 各フィールドの文字数制約: realityPain 50〜260文字 / firstAction 40〜220文字 / ownerLine 30〜180文字 / hiddenTopics 配列3件。
 
-【直近の公式一次情報リサーチ結果 - グループA】
-${groupA.summary || "（新規情報なし）"}
-
-【直近の公式一次情報リサーチ結果 - グループB】
-${groupB.summary || "（新規情報なし）"}
+【政府・省庁公式RSSから直接取得した最新一次情報一覧（計${officialFeedResult.totalItems}件）】
+${officialFeedResult.summaryText || "（取得できた新規発表なし）"}
 
 【現行${currentData.guides.length}業種データ】
 ${JSON.stringify(digestForModel)}
@@ -544,6 +559,10 @@ ${JSON.stringify(digestForModel)}
         skippedReasons,
         sourceCount: allSources.length,
         sources: allSources,
+        diagnostics: {
+          feeds: officialFeedResult.feedDiagnostics,
+          totalItems: officialFeedResult.totalItems,
+        },
       });
     }
 
