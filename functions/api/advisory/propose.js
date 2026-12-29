@@ -59,6 +59,7 @@ export async function onRequestPost({ request, env }) {
 - 「コンサルティング」と押し付けがましく語らず、同じ目線で伴走する「外部事業推進パートナー」らしい丁寧で実務的な日本語にすること。
 - 補助金・法令などの変動情報は「要件確認を前提に」と誠実に添えること。
 - 高額なシステム導入をいきなり勧めず、「最小コスト・短期間で効果が出る最初の一手」と「経営者ご自身が握る判断ライン」を明確に示すこと。
+- 提案書として一目で読めるよう、各項目は1〜2文（40〜90文字程度）で簡潔かつ端的に記述すること。
 
 【顧客・案件情報】
 - 顧客名・屋号: ${clientName}
@@ -120,7 +121,8 @@ ${analysisSummary}
       apiKey,
       prompt,
       temperature: 0.4,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 6144,
+      timeoutMs: 48000,
     });
 
     return jsonResponse(

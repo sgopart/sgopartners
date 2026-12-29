@@ -256,7 +256,7 @@ export async function fetchWeeklyOfficialUpdates() {
 }
 
 /**
- * 個別業種分析向け（Advisory Studio）：対象業種の政府公式ニュース＆最新業界ニュースを取得する
+ * 個別業種分析向け（Advisory Studio）：対象業種の政府公式ニュース・業界最新動向・6省庁公式RSSを高速並列取得する
  * @param {string} industryName 対象業種名
  */
 export async function fetchIndustryOfficialUpdates(industryName) {
@@ -265,7 +265,33 @@ export async function fetchIndustryOfficialUpdates(industryName) {
     return { summaryText: "", sources: [], totalItems: 0, feedDiagnostics: [] };
   }
 
-  const feeds = [
+  // 業種名から2文字以上の検索キーワードを抽出
+  const industryKeywords = Array.from(
+    new Set(
+      cleanName
+        .split(/[\s・／/、,]+/)
+        .map((token) => token.trim())
+        .filter((token) => token.length >= 2)
+    )
+  );
+  const commonKeywords = [
+    "中小企業",
+    "補助金",
+    "税制",
+    "価格転嫁",
+    "賃上げ",
+    "法改正",
+    "ガイドライン",
+    "個人情報",
+    "AI",
+    "DX",
+    "下請",
+    "取適法",
+    "報酬改定",
+    "許認可",
+  ];
+
+  const newsFeeds = [
     {
       name: "政府公式(site:go.jp)",
       url: `https://news.google.com/rss/search?q=${encodeURIComponent(`site:go.jp ${cleanName} when:180d`)}&hl=ja&gl=JP&ceid=JP:ja`,
@@ -277,7 +303,53 @@ export async function fetchIndustryOfficialUpdates(industryName) {
       limit: 6,
     },
   ];
+  const ministryFeeds = WEEKLY_OFFICIAL_FEEDS.slice(0, 6);
 
-  const results = await Promise.all(feeds.map((feed) => fetchSingleFeed(feed, 6500)));
-  return aggregateFeedResults(results, 12, 10);
+  // 最大待ち時間を3.5秒に短縮しつつ、Google News RSSと安定稼働する6省庁公式RSSを同時取得
+  const [newsResults, ministryResults] = await Promise.all([
+    Promise.all(newsFeeds.map((feed) => fetchSingleFeed(feed, 3500))),
+    Promise.all(ministryFeeds.map((feed) => fetchSingleFeed(feed, 3500))),
+  ]);
+
+  // 6省庁公式RSSからは業種一致を最優先、次いで中小企業向け共通キーワード一致を最大6件まで抽出
+  const industryMatchedItems = [];
+  const commonMatchedItems = [];
+  const seenMinistryUrls = new Set();
+
+  for (const res of ministryResults) {
+    for (const item of res.items) {
+      if (seenMinistryUrls.has(item.url)) continue;
+      const titleLower = item.title.toLowerCase();
+      if (industryKeywords.some((kw) => titleLower.includes(kw.toLowerCase()))) {
+        seenMinistryUrls.add(item.url);
+        industryMatchedItems.push(item);
+      } else if (commonKeywords.some((kw) => titleLower.includes(kw.toLowerCase()))) {
+        seenMinistryUrls.add(item.url);
+        commonMatchedItems.push(item);
+      }
+    }
+  }
+
+  const pickedMinistryItems = [...industryMatchedItems, ...commonMatchedItems].slice(0, 6);
+  const combinedResults = [
+    ...newsResults,
+    {
+      name: "6省庁公式RSS補完",
+      ok: pickedMinistryItems.length > 0,
+      status: ministryResults.some((r) => r.ok) ? 200 : 0,
+      items: pickedMinistryItems,
+      error: pickedMinistryItems.length === 0 ? "no_matching_items" : "",
+    },
+  ];
+
+  const aggregated = aggregateFeedResults(combinedResults, 12, 10);
+  // 診断情報は個別の6省庁フィードも含めて記録
+  aggregated.feedDiagnostics = [...newsResults, ...ministryResults].map((r) => ({
+    name: r.name,
+    ok: r.ok,
+    status: r.status,
+    itemCount: r.items.length,
+    error: r.error,
+  }));
+  return aggregated;
 }

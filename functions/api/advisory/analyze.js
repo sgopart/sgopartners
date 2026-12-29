@@ -71,6 +71,7 @@ export async function onRequestPost({ request, env }) {
 - 絶対に推測を断定せず、公的事実は "verified"、顧客に個別確認すべき事項や変動しやすい数値は "needs_check" として honesty を徹底すること。
 - 難しい専門用語や経営用語は、中学生でも直感でわかる身近な例えを交えて噛み砕くこと。
 - 顧客向け提出物ではない「自分用の内部カンペ」なので、綺麗事ではなく泥臭い利益の漏れ口や経営者の本音まで踏み込むこと。
+- 応答速度と視認性を両立するため、各配列の項目は要点を凝縮した1〜2文（40〜90文字程度）で簡潔かつ実務密度高く記述すること。
 
 【案件情報】
 - 顧客名・屋号: ${clientName}
@@ -89,35 +90,35 @@ ${groundedSection}
   "profitAndCustoms": {
     "moneyFlow": "お金と商流の流れ（誰から誰へ、決済サイト、前受/掛売、中間手数料や外注比率など）",
     "financialBenchmarks": [
-      { "metric": "指標名（例：原価率、粗利率、人件費率、FLコストなど）", "standard": "業界の一般的な目安水準", "checkPoint": "経営者に見るべき急所・ズレる原因" }
+      { "metric": "指標名（例：原価率、粗利率、人件費率、FLコストなど。4件）", "standard": "業界の一般的な目安水準", "checkPoint": "経営者に見るべき急所・ズレる原因" }
     ],
-    "tradeCustoms": ["業界特有の商習慣・暗黙のルール（4〜5点）"],
-    "cashflowTraps": ["利益やキャッシュが溶けやすい典型的な罠（3〜4点）"]
+    "tradeCustoms": ["業界特有の商習慣・暗黙のルール（4件）"],
+    "cashflowTraps": ["利益やキャッシュが溶けやすい典型的な罠（3件）"]
   },
   "terminologyAndTaboos": {
     "jargonList": [
-      { "term": "専門用語・業界用語", "meaning": "未経験でも一発で腹落ちする噛み砕いた解説", "usageExample": "面談での自然な使い方例" }
+      { "term": "専門用語・業界用語（5〜6件）", "meaning": "未経験でも一発で腹落ちする噛み砕いた解説", "usageExample": "面談での自然な使い方例" }
     ],
     "tabooPhrases": [
-      { "ng": "素人扱いされるNG発言・地雷ワード", "why": "現場の経営者が反発・警戒する理由", "better": "信頼されるプロの言い換え表現" }
+      { "ng": "素人扱いされるNG発言・地雷ワード（3〜4件）", "why": "現場の経営者が反発・警戒する理由", "better": "信頼されるプロの言い換え表現" }
     ]
   },
   "trendsAndFactCheck": {
-    "latestTrends": ["2026〜2027年の最新業界動向・構造変化（3〜4点）"],
-    "regulationsAndPermits": ["関連する主要法令・許認可・コンプライアンス注意点（2〜4点）"],
-    "subsidiesAndSupport": ["活用余地のある補助金・税制・公的支援策と注意点（2〜3点）"],
+    "latestTrends": ["2026〜2027年の最新業界動向・構造変化（3件）"],
+    "regulationsAndPermits": ["関連する主要法令・許認可・コンプライアンス注意点（3件）"],
+    "subsidiesAndSupport": ["活用余地のある補助金・税制・公的支援策と注意点（2〜3件）"],
     "factChecks": [
-      { "topic": "検証テーマ", "status": "verified", "detail": "公的一次情報で確認できる事実と出典名" },
+      { "topic": "検証テーマ（計4件）", "status": "verified", "detail": "公的一次情報で確認できる事実と出典名" },
       { "topic": "個別確認テーマ", "status": "needs_check", "detail": "推測で断定せず顧客や最新公募要領で確認すべき前提条件" }
     ],
     "referenceNames": ["参照した省庁・公的統計・法令・業界団体の正式名称リスト"]
   },
   "hypothesesAndQuestions": {
     "realityCheck11": [
-      { "viewpoint": "11観点の名称（市場・顧客・競合・価格・売上・粗利・固定費・資金・営業・法規・実現可能性の中から主要な6〜8個）", "priority": "高", "hypothesis": "この業種・相談内容で詰まっている可能性が高い具体的仮説" }
+      { "viewpoint": "11観点の名称（市場・顧客・競合・価格・売上・粗利・固定費・資金・営業・法規・実現可能性の中から主要な6件）", "priority": "高", "hypothesis": "この業種・相談内容で詰まっている可能性が高い具体的仮説" }
     ],
     "killerQuestions": [
-      { "question": "初回30分面談でそのまま聞ける質問文（6〜8問）", "intent": "この質問で見極めるポイント", "watchOut": "こういう回答が出たら深掘りすべき危険/好機サイン" }
+      { "question": "初回30分面談でそのまま聞ける質問文（5〜6問）", "intent": "この質問で見極めるポイント", "watchOut": "こういう回答が出たら深掘りすべき危険/好機サイン" }
     ]
   }
 }`;
@@ -126,7 +127,8 @@ ${groundedSection}
       apiKey,
       prompt,
       temperature: 0.3,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 6144,
+      timeoutMs: 48000,
     });
 
     return jsonResponse(

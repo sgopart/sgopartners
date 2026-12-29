@@ -131,29 +131,29 @@ export function formatCaseRow(row) {
 }
 
 /**
- * gemini-2.5 系モデルのみ思考トークンをオフにして応答を高速化する
+ * モデル世代に応じて思考トークンを最小化し、応答速度を最適化する
  * @param {string} model モデル名
  * @returns {object}
  */
 function buildThinkingConfig(model) {
-  return String(model || "").startsWith("gemini-2.5-")
-    ? { thinkingConfig: { thinkingBudget: 0 } }
-    : {};
+  const name = String(model || "");
+  if (name.startsWith("gemini-3.")) {
+    return { thinkingConfig: { thinkingLevel: "MINIMAL" } };
+  }
+  if (name.startsWith("gemini-2.5-")) {
+    return { thinkingConfig: { thinkingBudget: 0 } };
+  }
+  return {};
 }
 
 /**
- * Google 検索グラウンディングを使って対象業種の直近一次情報を収集する
- * ※ responseMimeType: "application/json" と tools は同時指定不可のためプレーンテキストで取得する
+ * 対象業種の直近一次情報を政府公式RSS・最新動向RSSから収集する
+ * ※ 無料枠で確実に429となる Search Grounding への直列フォールバックは遅延原因のため行わない
  * @param {object} params 検索条件
  * @returns {Promise<{ researchSummary: string, sources: Array<{ title: string, url: string }>, modelUsed: string, webSearchQueries: string[] }>}
  */
-export async function callGeminiGroundedResearch({
-  apiKey,
-  industryName,
-  companyScale,
-  consultationMemo,
-}) {
-  // 1. まず無料・高速・100%実在URLの公式RSS（site:go.jp＋業界最新動向）を並列取得
+export async function callGeminiGroundedResearch({ industryName }) {
+  // 無料・高速・100%実在URLの公式RSS（Google News site:go.jp＋6省庁公式RSS補完）を並列取得
   const feedData = await fetchIndustryOfficialUpdates(industryName);
   if (feedData.sources.length > 0 || feedData.summaryText) {
     return {
@@ -164,92 +164,7 @@ export async function callGeminiGroundedResearch({
     };
   }
 
-  // 2. RSS が空だった場合のみ Gemini Search Grounding（有料枠利用時用）を試行
-  const candidateModels = [
-    "gemini-3.5-flash-lite",
-    "gemini-3.8-flash",
-    "gemini-flash-lite-latest",
-    "gemini-flash-latest",
-  ];
-  const researchPrompt = `あなたは日本の中小企業経営リサーチャーです。Google検索を使い、以下の業種・規模に関する直近（2025年〜2027年）の公的一次情報をファクトチェックして箇条書きで整理してください。
-
-【対象業種】: ${industryName}
-【規模感】: ${companyScale}
-【相談メモ】: ${consultationMemo || "特になし"}
-
-必ず調べる観点:
-1. 所管官庁（経産省・中小企業庁・公取委・国交省・厚労省・農水省・消費者庁・警察庁・個人情報保護委員会など）による直近の法改正・許認可・規制強化
-2. 最新の業界統計・市場規模・原価/人件費/価格転嫁の傾向
-3. 2026〜2027年に活用できる中小企業向け補助金・税制・公的支援策
-4. 現場での生成AI・DX活用の注意点
-
-推測や未確認情報は「未確認」と明記し、簡潔な日本語箇条書きでまとめてください。`;
-
-  for (const model of candidateModels) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 22000);
-    try {
-      const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: researchPrompt }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 2048,
-            ...buildThinkingConfig(model),
-          },
-        }),
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        continue;
-      }
-
-      const payload = await response.json();
-      const candidate = payload?.candidates?.[0];
-      const textParts = (candidate?.content?.parts || [])
-        .map((part) => (typeof part?.text === "string" ? part.text : ""))
-        .filter(Boolean);
-      const researchSummary = textParts.join("\n").trim();
-
-      // groundingChunks から実在 URL とタイトルを重複除去して最大10件抽出
-      const groundingMeta = candidate?.groundingMetadata || {};
-      const chunks = groundingMeta.groundingChunks || [];
-      const webSearchQueries = Array.isArray(groundingMeta.webSearchQueries)
-        ? groundingMeta.webSearchQueries.slice(0, 8)
-        : [];
-      const seenUrls = new Set();
-      const sources = [];
-      for (const chunk of chunks) {
-        const uri = chunk?.web?.uri;
-        if (!uri || !/^https?:\/\//i.test(uri) || seenUrls.has(uri)) continue;
-        seenUrls.add(uri);
-        sources.push({
-          title: sanitizeSingleLine(chunk?.web?.title || uri, 160),
-          url: uri,
-        });
-        if (sources.length >= 10) break;
-      }
-
-      if (sources.length > 0 || researchSummary) {
-        return {
-          researchSummary,
-          sources,
-          modelUsed: model,
-          webSearchQueries,
-        };
-      }
-    } catch {
-      // 検索ツール非対応・タイムアウト時も本体分析を止めずに次候補へフォールバック
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
-
-  return { researchSummary: "", sources: [], modelUsed: "", webSearchQueries: [] };
+  return { researchSummary: "", sources: [], modelUsed: "none", webSearchQueries: [] };
 }
 
 /**
@@ -281,6 +196,78 @@ function parseJsonResponseText(rawText) {
 }
 
 /**
+ * Gemini API へ単発リクエストを送信する（HTTP 400 の thinking 非対応エラー時のみ自動再試行）
+ * @param {object} params リクエスト設定
+ * @returns {Promise<{ response: Response, payload: object|null, errorText: string }>}
+ */
+async function postGeminiWithThinkingGuard({
+  apiKey,
+  model,
+  prompt,
+  generationConfig,
+  signal,
+}) {
+  const sendRequest = async (config) => {
+    const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: config,
+      }),
+      signal,
+    });
+    const payload = await response.json().catch(() => ({}));
+    return { response, payload };
+  };
+
+  let { response, payload } = await sendRequest(generationConfig);
+  if (!response.ok) {
+    const errMessage = String(payload?.error?.message || "");
+    // thinkingConfig 非対応モデル（HTTP 400）の場合は即座に思考設定を外して1回だけ再試行
+    if (
+      response.status === 400 &&
+      generationConfig.thinkingConfig &&
+      /thinking/i.test(errMessage)
+    ) {
+      const { thinkingConfig: _removed, ...fallbackConfig } = generationConfig;
+      ({ response, payload } = await sendRequest(fallbackConfig));
+    }
+  }
+
+  if (!response.ok) {
+    const errMessage = sanitizeSingleLine(
+      payload?.error?.message || `HTTP ${response.status}`,
+      140
+    );
+    return {
+      response,
+      payload,
+      errorText: `${model}: HTTP ${response.status}${errMessage ? ` (${errMessage})` : ""}`,
+      rawErrorMessage: String(payload?.error?.message || ""),
+    };
+  }
+
+  return { response, payload, errorText: "", rawErrorMessage: "" };
+}
+
+/**
+ * 例外内容を判別しやすい短いエラー文字列へ整形する
+ * @param {string} model モデル名
+ * @param {unknown} error 例外オブジェクト
+ * @param {number} timeoutMs タイムアウト(ms)
+ * @returns {string}
+ */
+function formatModelException(model, error, timeoutMs) {
+  const name = error?.name || "";
+  const message = String(error?.message || "");
+  if (name === "AbortError" || /aborted/i.test(message)) {
+    return `${model}: timeout(${Math.round(timeoutMs / 1000)}s)`;
+  }
+  return `${model}: ${sanitizeSingleLine(message || "通信エラー", 100)}`;
+}
+
+/**
  * Gemini API へ JSON 出力をリクエストし、モデル多重フォールバック付きでオブジェクトを返す
  * @param {object} params 呼び出し設定
  * @returns {Promise<{ data: object, modelUsed: string }>}
@@ -289,25 +276,25 @@ export async function callGeminiStructuredJson({
   apiKey,
   prompt,
   temperature = 0.35,
-  maxOutputTokens = 8192,
+  maxOutputTokens = 6144,
+  timeoutMs = 48000,
 }) {
   const candidateModels = [
     "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
     "gemini-flash-lite-latest",
-    "gemini-flash-latest",
   ];
-  let lastError = "AI応答の取得に失敗しました。";
+  const attemptErrors = [];
 
   for (const model of candidateModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 24000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
+      const { response, payload, errorText, rawErrorMessage } =
+        await postGeminiWithThinkingGuard({
+          apiKey,
+          model,
+          prompt,
           generationConfig: {
             temperature,
             topP: 0.95,
@@ -315,21 +302,17 @@ export async function callGeminiStructuredJson({
             maxOutputTokens,
             ...buildThinkingConfig(model),
           },
-        }),
-        signal: controller.signal,
-      });
+          signal: controller.signal,
+        });
 
       if (!response.ok) {
-        const errBody = await response.json().catch(() => ({}));
-        const message = errBody?.error?.message || `HTTP ${response.status}`;
-        lastError = message;
-        if (response.status === 400 && message.includes("API key not valid")) {
+        if (response.status === 400 && rawErrorMessage.includes("API key not valid")) {
           throw new Error("設定されたGemini APIキーが無効です。設定画面から有効なキーを入力してください。");
         }
+        attemptErrors.push(errorText);
         continue;
       }
 
-      const payload = await response.json();
       const rawText = (payload?.candidates?.[0]?.content?.parts || [])
         .map((part) => (typeof part?.text === "string" ? part.text : ""))
         .join("")
@@ -339,18 +322,21 @@ export async function callGeminiStructuredJson({
       if (parsed && typeof parsed === "object") {
         return { data: parsed, modelUsed: model };
       }
-      lastError = "AIの出力形式が不正でした。";
+      attemptErrors.push(`${model}: invalid_json`);
     } catch (error) {
       if (error instanceof Error && error.message.includes("APIキーが無効")) {
         throw error;
       }
-      lastError = error?.message || "通信タイムアウトが発生しました。";
+      attemptErrors.push(formatModelException(model, error, timeoutMs));
     } finally {
       clearTimeout(timeoutId);
     }
   }
 
-  throw new Error(`AI分析に失敗しました（${lastError}）。数秒後に再実行してください。`);
+  const summary = attemptErrors.length
+    ? attemptErrors.join(" / ")
+    : "AI応答の取得に失敗しました。";
+  throw new Error(`AI分析に失敗しました（${summary}）。数秒後に再実行してください。`);
 }
 
 /**
@@ -363,40 +349,41 @@ export async function callGeminiText({
   prompt,
   temperature = 0.4,
   maxOutputTokens = 2048,
+  timeoutMs = 35000,
 }) {
   const candidateModels = [
     "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
     "gemini-flash-lite-latest",
-    "gemini-flash-latest",
   ];
-  let lastError = "AI応答の取得に失敗しました。";
+  const attemptErrors = [];
 
   for (const model of candidateModels) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(`${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
+      const { response, payload, errorText, rawErrorMessage } =
+        await postGeminiWithThinkingGuard({
+          apiKey,
+          model,
+          prompt,
           generationConfig: {
             temperature,
             topP: 0.9,
             maxOutputTokens,
+            ...buildThinkingConfig(model),
           },
-        }),
-        signal: controller.signal,
-      });
+          signal: controller.signal,
+        });
 
       if (!response.ok) {
-        const errBody = await response.json().catch(() => ({}));
-        lastError = errBody?.error?.message || `HTTP ${response.status}`;
+        if (response.status === 400 && rawErrorMessage.includes("API key not valid")) {
+          throw new Error("設定されたGemini APIキーが無効です。設定画面から有効なキーを入力してください。");
+        }
+        attemptErrors.push(errorText);
         continue;
       }
 
-      const payload = await response.json();
       const answer = (payload?.candidates?.[0]?.content?.parts || [])
         .map((part) => (typeof part?.text === "string" ? part.text : ""))
         .join("")
@@ -405,12 +392,19 @@ export async function callGeminiText({
       if (answer) {
         return { text: answer, modelUsed: model };
       }
+      attemptErrors.push(`${model}: empty_response`);
     } catch (error) {
-      lastError = error?.message || "通信タイムアウト";
+      if (error instanceof Error && error.message.includes("APIキーが無効")) {
+        throw error;
+      }
+      attemptErrors.push(formatModelException(model, error, timeoutMs));
     } finally {
       clearTimeout(timeoutId);
     }
   }
 
-  throw new Error(`回答生成に失敗しました（${lastError}）。`);
+  const summary = attemptErrors.length
+    ? attemptErrors.join(" / ")
+    : "AI応答の取得に失敗しました。";
+  throw new Error(`回答生成に失敗しました（${summary}）。`);
 }
